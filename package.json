@@ -15,6 +15,12 @@
     "build": "pnpm --filter @hkb/web build",
     "verify:pages": "node scripts/verify-pages-build.mjs",
     "preview": "pnpm --filter @hkb/web preview",
+    "repo:check": "tsx scripts/repo-check/index.ts",
+    "repo:check:paths": "tsx scripts/repo-check/index.ts --only paths",
+    "repo:check:secrets": "tsx scripts/repo-check/index.ts --only secrets",
+    "repo:check:gitignore": "tsx scripts/repo-check/index.ts --only gitignore",
+    "repo:check:markdown": "tsx scripts/repo-check/index.ts --only markdown",
+    "repo:check:health": "tsx scripts/repo-check/index.ts --only health",
     "typecheck": "pnpm -r --if-present typecheck && tsc -p tsconfig.tests.json --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -40,7 +46,7 @@
     "test:data:integration": "vitest run --config vitest.db.config.ts tests/data-tools",
     "test:integration": "pnpm test:db && pnpm test:data:integration",
     "test:all": "pnpm test && pnpm test:integration",
-    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm validate:data && pnpm test && pnpm build"
+    "check": "pnpm repo:check && pnpm typecheck && pnpm lint && pnpm format:check && pnpm validate:data && pnpm test && pnpm build"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
