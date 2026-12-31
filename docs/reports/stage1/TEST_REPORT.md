@@ -1,7 +1,7 @@
 # Stage 1 Test Report
 
 - **執行日期**：2026-12-31
-- **主機**：Windows x64 開發機（工作目錄 `E:\Opencode_project\hk-bookstore-atlas`）
+- **主機**：Windows x64 開發機（工作目錄 `<PROJECT_ROOT>`）
 - **Node.js**：v24.22.1　**pnpm**：12.18.0　**Docker**：29.8.0（Linux engine）
 - **測試用 PostgreSQL**：Docker 容器 `hkb-postgres-test`，image `postgres:16`，host `127.0.0.1:55432`，DB `atlas_test`
 - **Supabase CLI**：3.8.0（可用，但 `supabase start` 因 Docker 映像拉取 TLS 失敗，未用於本次測試；見第 5 節）

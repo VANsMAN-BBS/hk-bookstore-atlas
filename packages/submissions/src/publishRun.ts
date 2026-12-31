@@ -263,10 +263,28 @@ export async function runPublish(options: PublishRunOptions): Promise<PublishRes
       summary,
       fingerprint,
     });
+    // A PR created with the workflow's GITHUB_TOKEN does not trigger a normal
+    // pull_request run (GitHub's recursion guard). Explicitly dispatch the
+    // trusted CI workflow on the generated branch so required status checks run
+    // for auto-created PRs exactly as they do for maintainer-created PRs.
+    let ciDispatchError: string | null = null;
+    try {
+      await github.dispatchWorkflow('ci.yml', branch);
+      log.info(`Dispatched CI workflow ci.yml on ${branch} for PR #${pr.number}.`);
+    } catch (error) {
+      ciDispatchError = errorText(error);
+      log.warn(`PR #${pr.number} was created, but dispatching ci.yml failed: ${ciDispatchError}`);
+    }
     log.info(
       `Created PR #${pr.number} (${pr.htmlUrl}) from branch ${branch} for issue #${issueNumber}.`,
     );
-    return { outcome: 'created', prNumber: pr.number, prUrl: pr.htmlUrl, branch };
+    return {
+      outcome: 'created',
+      prNumber: pr.number,
+      prUrl: pr.htmlUrl,
+      branch,
+      message: ciDispatchError ? `ci-dispatch-failed: ${ciDispatchError}` : 'ci-dispatched',
+    };
   } catch (error) {
     const message = errorText(error);
     await comment({ kind: 'error', message });

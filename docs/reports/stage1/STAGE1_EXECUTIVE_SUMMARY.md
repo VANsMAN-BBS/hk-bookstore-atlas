@@ -4,7 +4,7 @@
 - **階段**：Stage 1 — Foundation, Database Architecture & Deployment Infrastructure
 - **完成日期**：2026-12-31
 - **最終狀態**：**`PASS_WITH_REVIEW`**
-- **工作目錄**：`E:\Opencode_project\hk-bookstore-atlas`（Windows x64）
+- **工作目錄**：`<PROJECT_ROOT>`（Windows x64）
 
 > `PASS_WITH_REVIEW` 的含義：Stage 1 的工程、資料庫遷移、RLS、Storage 政策、資料工具、前端、Pages 建置產物與自動化測試均已在本地真實驗證；但**遠端 GitHub Pages 部署、Supabase 雲端專案與正式密鑰尚未設定**，且本機 Docker 無法完整拉取 Supabase CLI 所需映像，因此真實驗證改用 Supabase 平台介面相容的 `postgres:16` 容器 + 未修改的專案 migration。詳見 [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) 與 [TEST_REPORT.md](TEST_REPORT.md)。
 

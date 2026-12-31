@@ -1,7 +1,7 @@
 # Stage 2 Executive Summary — GitHub-Native Submission & Moderation Workflow
 
 - **日期**：2026-12-31
-- **專案**：`E:\Opencode_project\hk-bookstore-atlas`
+- **專案**：`<PROJECT_ROOT>`
 - **GitHub Repository**：<https://github.com/VANsMAN-BBS/hk-bookstore-atlas>（public，`main`）
 - **GitHub Pages**：<https://vansman-bbs.github.io/hk-bookstore-atlas/>
 - **Stage 2 基線**：`ca7ff77`（Stage 1.5 完成）；本階段功能提交 `1376e70`；文件與測試設定提交見第 5 節

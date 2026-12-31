@@ -108,7 +108,6 @@ describe('Stage 2 product change: account and on-site submission UI removed', ()
       dependencies: Record<string, string>;
     };
     expect(Object.keys(pkg.dependencies).sort()).toEqual([
-      '@hkb/database',
       '@hkb/shared',
       '@supabase/supabase-js',
       'leaflet',

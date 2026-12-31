@@ -83,7 +83,7 @@ describe('Stage 2 submission workflows', () => {
     expect(workflow.permissions).not.toHaveProperty('contents', 'write');
   });
 
-  it('publish-approved-submission is triggered only by review:approved, requests write scopes at job level and re-validates', () => {
+  it('publish-approved-submission is triggered only by review:approved, requests scoped write permissions and dispatches CI', () => {
     const { workflow, raw } = load('publish-approved-submission.yml');
     expect(workflow.name).toBe('Publish approved submission');
     const trigger = workflow.on?.issues as { types?: string[] } | undefined;
@@ -98,7 +98,10 @@ describe('Stage 2 submission workflows', () => {
       contents: 'write',
       issues: 'write',
       'pull-requests': 'write',
+      actions: 'write',
     });
+    // The action-dispatch scope exists only to trigger ci.yml on generated branches.
+    expect(raw).toContain('dispatches ci.yml');
     expect(job.if).toContain("github.event.label.name == 'review:approved'");
     expect(job.if).toContain('!github.event.issue.pull_request');
     const checkout = (job.steps ?? []).find((step) => step.uses?.startsWith('actions/checkout@'));

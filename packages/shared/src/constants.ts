@@ -161,8 +161,6 @@ export const IMAGE_LIMITS = {
 /** Fixed namespace for deterministic, stable UUIDs generated for CSV imports. */
 export const ATLAS_UUID_NAMESPACE = '7c1e3a52-9b4d-4f3e-8a61-2d5c7e9f0b14' as const;
 
-export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
 export const DISTRICT_CODES = DISTRICTS.map((district) => district.code);
 export const CATEGORY_CODES = CATEGORIES.map((category) => category.code);
 
@@ -172,35 +170,12 @@ export const DISTRICT_LABELS: Record<(typeof DISTRICTS)[number]['code'], string>
     string
   >;
 
-export const CATEGORY_LABELS: Record<(typeof CATEGORIES)[number]['code'], string> =
-  Object.fromEntries(CATEGORIES.map((category) => [category.code, category.name_zh])) as Record<
-    (typeof CATEGORIES)[number]['code'],
-    string
-  >;
-
 export const BOOKSTORE_STATUS_LABELS: Record<(typeof BOOKSTORE_STATUSES)[number], string> = {
   OPEN: '營業中',
   TEMPORARILY_CLOSED: '暫時休業',
   MOVED: '已搬遷',
   PERMANENTLY_CLOSED: '已結業',
   UNKNOWN: '狀態待確認',
-};
-
-export const CONTRIBUTION_TYPE_LABELS: Record<(typeof CONTRIBUTION_TYPES)[number], string> = {
-  NEW_BOOKSTORE: '新增書店',
-  UPDATE_BOOKSTORE: '更新書店資料',
-  ADD_LOCATION: '新增門店',
-  UPDATE_LOCATION: '更新門店位置',
-  ADD_IMAGE: '新增門店照片',
-  REPORT_ERROR: '回報資料錯誤',
-};
-
-export const CONTRIBUTION_STATUS_LABELS: Record<(typeof CONTRIBUTION_STATUSES)[number], string> = {
-  PENDING: '待審核',
-  IN_REVIEW: '審核中',
-  APPROVED: '已通過',
-  REJECTED: '已退回',
-  NEEDS_REVISION: '需要修訂',
 };
 
 // ---------------------------------------------------------------------------

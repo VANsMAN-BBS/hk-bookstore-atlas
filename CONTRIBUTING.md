@@ -2,7 +2,7 @@
 
 HK Bookstore Atlas 是一個**由 GitHub 驅動提交、人工審核與版本管理**的香港實體書店資料庫。你**不需要** HK Bookstore Atlas 網站帳號——只需要一個 GitHub 帳號，透過結構化 Issue Forms 提交新書店或更正資料。
 
-> 詳細技術文件：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [Stage 2 報告](docs/reports/stage2/README.md)
+> 詳細技術文件：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [Stage 2 報告](docs/reports/stage2/README.md) · [Stage 2.5 治理與安全](docs/reports/stage2_5/README.md) · [本地保留約定](maintenance/README.md)
 
 ## 目錄
 
@@ -14,6 +14,7 @@ HK Bookstore Atlas 是一個**由 GitHub 驅動提交、人工審核與版本管
 6. [圖片與版權](#6-圖片與版權)
 7. [維護者審核指南](#7-維護者審核指南)
 8. [開發與測試](#8-開發與測試)
+9. [倉庫治理、文件與推送邊界](#9-倉庫治理文件與推送邊界)
 
 ---
 
@@ -215,7 +216,7 @@ Workflow 建立只修改 data/snapshots/bookstores.json 的 Pull Request
 
 - 確認 PR 只改 `data/snapshots/bookstores.json`，且 `pnpm validate:data` 會通過（publish workflow 已先驗證）。
 - 確認 PR 描述中的來源、變更摘要及待審核圖片清單符合 Issue。
-- 注意自動 PR 的 CI：`GITHUB_TOKEN` 建立的 PR 曾出現 `pull_request` CI run 在 startup 階段失敗（實測 PR #13，0 jobs）；合併前請手動 `gh workflow run ci.yml --ref <branch>`，或 push 一個提交到該分支後再合併。
+- 自動 PR 的 CI：Stage 2.5 起，`publish` workflow 建立 PR 後會以內建 `GITHUB_TOKEN` 呼叫 `workflow_dispatch` 觸發 `ci.yml`（在 `submission/issue-<N>` 分支上執行）；正常情況下 PR 上會自動出現並完成兩個必要檢查，**通過後才可合併**（Ruleset 要求）。若 log 出現 `ci-dispatch-failed` 或檢查未出現，請手動 `gh workflow run ci.yml --ref <branch>`；若 `main` 已更新，依 Ruleset 的 strict 要求把最新 `main` 併入 PR 分支後重跑 CI。
 - 合併後 Issue 會自動加 `sync:pending` 並關閉；PR 關閉未合併則 Issue 回到 `review:needs-info`。
 - Stage 2 **沒有** Supabase 自動同步；合併只更新 GitHub 正式 JSON。
 
@@ -223,19 +224,38 @@ Workflow 建立只修改 data/snapshots/bookstores.json 的 Pull Request
 
 ```bash
 pnpm install --frozen-lockfile
+pnpm repo:check       # 與 CI 相同：路徑／憑證／Git 排除／Markdown／受保護檔案與依賴
 pnpm typecheck && pnpm lint && pnpm format:check && pnpm validate:data
-pnpm test:unit        # @hkb/data-tools、@hkb/submissions、workflow/issue-form/產品變更靜態測試
+pnpm test:unit        # @hkb/data-tools、@hkb/submissions、repo-check、workflow/issue-form/產品變更靜態測試
 pnpm test:web         # 前端 jsdom 測試
 pnpm build && pnpm verify:pages
 
-# 真實 PostgreSQL 回歸（需要 Docker pull postgres:16；本專案 Stage 2 未改 DB schema）
+# 單獨執行 repo 檢查（排查時）
+pnpm repo:check:paths
+pnpm repo:check:secrets
+pnpm repo:check:gitignore
+pnpm repo:check:markdown
+pnpm repo:check:health
+
+# 真實 PostgreSQL 回歸（需要 Docker pull postgres:16；本專案 Stage 2/2.5 未改 DB schema）
 pnpm db:test:start && pnpm db:test:reset && pnpm test:db && pnpm test:data:integration && pnpm db:test:stop
 ```
 
 - 修改 Issue Form 時，請同步更新 `packages/submissions/src/forms.ts`（label／選項／必填）；`tests/validation/issue-forms.test.ts` 會比對 YAML 與程式常數。
-- 不要新增任何在 `run:` 中使用 `${{ github.event.issue.* }}` 的 workflow；所有 Issue 文字只可讀取 `GITHUB_EVENT_PATH` 並當資料處理。
-- 第三方 Actions 必須固定到 full commit SHA 並附 `# vX` 註解（測試會檢查）。
-- 安全與權限說明見 [docs/reports/stage2/GITHUB_ACTIONS_SECURITY.md](docs/reports/stage2/GITHUB_ACTIONS_SECURITY.md)。
+- 不要新增任何在 `run:` 中使用 `${{ github.event.issue.* }}` 的 workflow；所有 Issue 文字只可讀取 `GITHUB_EVENT_PATH` 並當資料處理。禁止 `eval`、`pull_request_target`、把 `inputs` 直接插進 `run:`。
+- 第三方 Actions 必須固定到 full commit SHA 並附 `# vX` 註解（測試會檢查）；repo 已設 `sha_pinning_required=true` 與 `allowed_actions=selected`（GitHub-owned／verified／`pnpm/action-setup@*`），新增 action 需先更新 repo 白名單並經 review。
+- 自動 PR 的 CI 觸發依賴 `publish` job 的 `actions: write` 與 `github.dispatchWorkflow('ci.yml', branch)`；不要改成 PAT 或放寬 workflow 權限而不經 review。
+- 安全與權限說明見 [docs/reports/stage2/GITHUB_ACTIONS_SECURITY.md](docs/reports/stage2/GITHUB_ACTIONS_SECURITY.md) 與 [docs/reports/stage2_5/WORKFLOW_SECURITY_AUDIT.md](docs/reports/stage2_5/WORKFLOW_SECURITY_AUDIT.md)。
+
+## 9. 倉庫治理、文件與推送邊界
+
+- **推送邊界**：`main` 由 Ruleset `Protect main (Stage 2.5)` 保護；**禁止直接推送、force push、刪除**。所有變更走 feature branch → Pull Request → CI 兩個必要檢查 → 合併。勿用 `git reset --hard`、未授權 `git clean -fd` 或 force push。
+- **本地忽略與過程資料**：`maintenance/local/` 已被 `.gitignore` 排除；原始審計、命令輸出、草稿、臨時測試資料、checklist 放這裡，不要提交。正式文件放 `README.md`、`CONTRIBUTING.md`、`docs/**`、套件 README；階段最終報告放 `docs/reports/stage*/` 並只保留整理後版本。完整規範見 [maintenance/README.md](maintenance/README.md) 與 [docs/reports/stage2_5/REGRESSION_PREVENTION.md](docs/reports/stage2_5/REGRESSION_PREVENTION.md)。
+- **提交前脫敏**：公開文件不得有本機絕對路徑、個人電郵、個人帳號 ID、真實憑證或本地代理設定；用 `<PROJECT_ROOT>`、`%LOCALAPPDATA%`、`%USERPROFILE%`、`<LOCAL_TEMP>`、`127.0.0.1:<LOCAL_PROXY_PORT>` 等佔位符。`pnpm repo:check` 會在本地與 CI 掃描追蹤清單與未追蹤未忽略檔案，**不要用 `.gitignore` 當唯一防線**；已追蹤的 `.env`／金鑰即使命中 ignore 規則仍會被偵測。
+- **新增依賴**：先確認必要性；更新 `package.json`／lockfile 並把套件名加入 `scripts/repo-check/policy.ts` 的 `ALLOWED_DEPENDENCIES`（連同測試）；`pnpm repo:check` 會阻擋未審核依賴。
+- **新增 migration**：保留現有 7 個 migrations 不改；新檔依序編號並受追蹤；不修改正式快照內容（除經 Issue → 審核 → PR 流程）。
+- **`.env` 模板**：只允許空白 `.env.example`、`.env.template`、`.env.sample`；`.env`／`.env.local` 等永不提交。GitHub Actions 只在 `data-maintenance` environment 使用 `SUPABASE_DB_URL`，Issue 提交流程不得引用任何 DB／Supabase secret。
+- **已付費／付費功能**：本專案不需升級 GitHub plan 即可維持此治理設定；不要為了觸發 CI 引入長期 PAT（本階段以內建 `GITHUB_TOKEN` + `workflow_dispatch` 解決）。
 
 ## 授權
 

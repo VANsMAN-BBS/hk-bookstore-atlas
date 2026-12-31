@@ -223,9 +223,6 @@ importers:
 
   apps/web:
     dependencies:
-      '@hkb/database':
-        specifier: workspace:*
-        version: link:../../packages/database
       '@hkb/shared':
         specifier: workspace:*
         version: link:../../packages/shared

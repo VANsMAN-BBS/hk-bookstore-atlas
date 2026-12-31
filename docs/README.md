@@ -1,6 +1,34 @@
 # Documentation
 
-## Stage 2 — GitHub 原生提交與審核（最新，現況）
+## Stage 2.5 — 倉庫治理與安全（最新，現況）
+
+- **系統架構（現況）**：[`ARCHITECTURE.md`](ARCHITECTURE.md)
+- **貢獻指南**：[`../CONTRIBUTING.md`](../CONTRIBUTING.md)
+- **本地保留約定**：[`../maintenance/README.md`](../maintenance/README.md)
+- **Stage 2.5 交付文件**：[`reports/stage2_5/`](reports/stage2_5/README.md)（10 份必要文件 + 索引）
+
+重點文件：
+
+- [`reports/stage2_5/STAGE2_5_EXECUTIVE_SUMMARY.md`](reports/stage2_5/STAGE2_5_EXECUTIVE_SUMMARY.md) — 最終狀態、工作包與驗收
+- [`reports/stage2_5/REPOSITORY_HYGIENE_AUDIT.md`](reports/stage2_5/REPOSITORY_HYGIENE_AUDIT.md) — Git／檔案分類與程式文件審計
+- [`reports/stage2_5/SECURITY_AND_REDACTION_AUDIT.md`](reports/stage2_5/SECURITY_AND_REDACTION_AUDIT.md) — 脫敏與歷史掃描
+- [`reports/stage2_5/GITHUB_GOVERNANCE.md`](reports/stage2_5/GITHUB_GOVERNANCE.md) — Ruleset、權限與自動 PR CI
+- [`reports/stage2_5/WORKFLOW_SECURITY_AUDIT.md`](reports/stage2_5/WORKFLOW_SECURITY_AUDIT.md) — workflow 安全審計
+- [`reports/stage2_5/GIT_EXCLUSION_POLICY.md`](reports/stage2_5/GIT_EXCLUSION_POLICY.md) — Git 排除邊界
+- [`reports/stage2_5/REGRESSION_PREVENTION.md`](reports/stage2_5/REGRESSION_PREVENTION.md) — `repo:check` 與防回歸
+- [`reports/stage2_5/TEST_REPORT.md`](reports/stage2_5/TEST_REPORT.md) — 測試與遠端驗證
+- [`reports/stage2_5/KNOWN_LIMITATIONS.md`](reports/stage2_5/KNOWN_LIMITATIONS.md) — 殘餘風險
+- [`reports/stage2_5/STAGE2_5_HANDOVER.md`](reports/stage2_5/STAGE2_5_HANDOVER.md) — 接手與操作
+
+目前狀態摘要：
+
+- 網站：<https://vansman-bbs.github.io/hk-bookstore-atlas/>（只讀公開資料；無登入／註冊／站內投稿）
+- GitHub：<https://github.com/VANsMAN-BBS/hk-bookstore-atlas>（Issue Forms → 自動預檢 → 人工審核 → Pull Request；`main` 受 Ruleset 保護）
+- 正式資料權威版本：`data/snapshots/bookstores.json`（仍為空基線，0 書店）
+- Supabase staging：`hk-bookstore-atlas-staging`（ref `yexmvjeowzawkrtzlbfs`，`ap-southeast-1`，Free plan；**Stage 2／2.5 不寫入**；同步屬 Stage 3）
+- 本地衛生閘：`pnpm repo:check`（與 CI 共用）；過程性資料只留 `maintenance/local/`（ignored）
+
+## Stage 2 — GitHub 原生提交與審核（前一階段，仍為現行提交流程）
 
 - **系統架構（現況）**：[`ARCHITECTURE.md`](ARCHITECTURE.md)
 - **貢獻指南**：[`../CONTRIBUTING.md`](../CONTRIBUTING.md)
@@ -19,12 +47,7 @@
 - [`reports/stage2/KNOWN_LIMITATIONS.md`](reports/stage2/KNOWN_LIMITATIONS.md) — 已知限制與未完成事項
 - [`reports/stage2/STAGE2_HANDOVER.md`](reports/stage2/STAGE2_HANDOVER.md) — 接手步驟與注意事項
 
-目前狀態摘要：
-
-- 網站：<https://vansman-bbs.github.io/hk-bookstore-atlas/>（只讀公開資料；無登入／註冊／站內投稿）
-- GitHub：<https://github.com/VANsMAN-BBS/hk-bookstore-atlas>（Issue Forms → 自動預檢 → 人工審核 → Pull Request）
-- 正式資料權威版本：`data/snapshots/bookstores.json`（仍為空基線，0 書店）
-- Supabase staging：`hk-bookstore-atlas-staging`（ref `yexmvjeowzawkrtzlbfs`，`ap-southeast-1`，Free plan；**Stage 2 不寫入**；同步屬 Stage 3）
+> Stage 2 的 D1（自動 PR CI startup failure）、D2（main 無分支保護）已於 Stage 2.5 處理；歷史文件內容保留並加上註記，現況操作以 Stage 2.5 與 `ARCHITECTURE.md` 為準。
 
 ## Stage 1.5 — Remote Integration（歷史）
 

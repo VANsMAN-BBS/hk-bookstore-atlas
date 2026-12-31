@@ -3,6 +3,7 @@
 > **歷史記錄 / 已被 Stage 2 取代的產品方向**：本目錄記錄 Stage 1.5 當時的遠端接入與驗證。Stage 2 已經**移除網站帳號註冊／登入／站內投稿**，改由 GitHub Issue Forms → 自動預檢 → 人工審核 → Pull Request 管理正式資料；因此本目錄中「建立首位 ADMIN／在 `/register` 測試／`/contribute` 表單」等網站帳號相關步驟只屬歷史記錄。遠端環境、Supabase 專案、Pages、Secrets 等設定仍然有效；現況請以 [`../stage2/README.md`](../stage2/README.md) 與 [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md) 為準。
 
 - **最終狀態（當時）**：`PASS_WITH_REVIEW`（GitHub / Actions / Pages / Supabase 雲端已真實驗證；公開註冊受 SMTP 配額阻塞）
+- **Stage 2.5 脫敏備註**：本目錄文件的技術內容保留作歷史記錄；本機絕對路徑、個人帳號資料、組織 ID 與本機代理設定已改為通用佔位符（`<PROJECT_ROOT>`、`%LOCALAPPDATA%`、`127.0.0.1:<LOCAL_PROXY_PORT>` 等）。歷史 commit 仍含舊值，詳見 [`../stage2_5/SECURITY_AND_REDACTION_AUDIT.md`](../stage2_5/SECURITY_AND_REDACTION_AUDIT.md)。
 - **日期**：2026-12-31（UTC）
 - **先讀**：[STAGE1_5_EXECUTIVE_SUMMARY.md](STAGE1_5_EXECUTIVE_SUMMARY.md)、[REMOTE_VERIFICATION_REPORT.md](REMOTE_VERIFICATION_REPORT.md)、[KNOWN_BLOCKERS.md](KNOWN_BLOCKERS.md)
 

@@ -1,38 +1,97 @@
-# Dependencies
+# ---------------------------------------------------------------------------
+# Dependencies, caches and build output
+# ---------------------------------------------------------------------------
 node_modules/
 .pnpm-store/
-
-# Build output
 dist/
+build/
+out/
 coverage/
+.vite/
+.turbo/
+.cache/
 *.tsbuildinfo
+playwright-report/
+test-results/
 
-# Environment files (never commit credentials)
+# ---------------------------------------------------------------------------
+# Environment files, credentials and private keys (never commit real values)
+# Explicit blank templates are allowed and tracked.
+# ---------------------------------------------------------------------------
 .env
 .env.*
 !.env.example
-
-# Local Supabase state
+!.env.template
+!.env.sample
+.npmrc
+.netrc
+.htpasswd
+*.pem
+*.key
+*.p12
+*.p8
+*.pfx
+*.jks
+*.keystore
+*.kdbx
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+supabase/.env
 supabase/.temp/
 supabase/.branches/
-supabase/.env
+secrets/
+credentials/
 
-# Local data import plans and scratch output
-.import-plans/
-*.local.json
-
-# Logs
+# ---------------------------------------------------------------------------
+# Local development, logs, local databases and local uploads
+# ---------------------------------------------------------------------------
 *.log
 npm-debug.log*
 pnpm-debug.log*
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+tmp/
+.tmp/
+*.tmp
+uploads/
+.local/
+.import-plans/
+*.local.json
 
+# ---------------------------------------------------------------------------
 # Editors and operating systems
+# ---------------------------------------------------------------------------
 .vscode/*
 !.vscode/extensions.json
 .idea/
 .DS_Store
 Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
 
-# Test artefacts
-playwright-report/
-test-results/
+# ---------------------------------------------------------------------------
+# Local process / audit material (never pushed; see maintenance/README.md)
+# ---------------------------------------------------------------------------
+maintenance/local/
+.audit/
+drafts/
+scratch/
+
+# ---------------------------------------------------------------------------
+# Python caches and virtual environments (if Python tooling is added)
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

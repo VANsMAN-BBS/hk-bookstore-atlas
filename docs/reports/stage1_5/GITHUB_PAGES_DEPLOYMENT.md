@@ -50,7 +50,7 @@
 - **Console errors：0；warnings：0**。
 - 網路請求全部 200：document、主 JS/CSS、lazy chunks（`HomePage-*.js`、`useBookstores-*.js`、`HomePage-*.css`）、favicon、**9 張 OpenStreetMap 瓦片（`tile.openstreetmap.org`，naturalWidth=256）**、**Supabase PostgREST `/rest/v1/bookstores?...` 200**。
 - DOM：`#root` 有內容、`.leaflet-container` 存在；文案顯示「正式資料庫尚未收錄書店 / 這不是錯誤，而是真實的起始狀態」——正確反映 Supabase 為唯一資料源且目前 0 筆正式書店。
-- 截圖（本地暫存）：`C:\Users\van\.cache\opencode\browser-exports\...\screenshot.jpg`（不屬於倉庫）。
+- 截圖（本地暫存）：`%USERPROFILE%\.cache\opencode\browser-exports\...\screenshot.jpg`（不屬於倉庫）。
 
 ### 4.2 深層連結與路由
 

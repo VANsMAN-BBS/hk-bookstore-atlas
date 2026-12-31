@@ -17,7 +17,7 @@
 
 | #   | 項目                                                                          | 影響                                         | 備註                                                                                                              |
 | --- | ----------------------------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| B1  | 本機系統 DNS 解析 `github.com` 至不可達 IP；`api.github.com` 正常             | 直接 git 操作失敗                            | 使用本機既有代理 `127.0.0.1:7897`（Clash Verge）；未改 hosts 或系統設定                                           |
+| B1  | 本機系統 DNS 解析 `github.com` 至不可達 IP；`api.github.com` 正常             | 直接 git 操作失敗                            | 使用本機既有代理 `127.0.0.1:<LOCAL_PROXY_PORT>`；未改 hosts 或系統設定                                            |
 | B2  | `gh` CLI keyring token 失效（401）；GCM token 有效                            | `gh` 直接執行失敗                            | 操作時以 GCM token 注入 `GH_TOKEN`；建議日後執行 `gh auth login` 更新                                             |
 | B3  | Supabase pooler 直連延遲高且偶爾查詢超時                                      | 直連 pg 執行 catalog 查詢不穩                | 雲端 catalog 改用 Management API SQL；`data:export` 直連 pooler（TLS）可完成（26.8s）；GitHub runner 連線應更穩定 |
 | B4  | CLI 3.8.0 在非 TTY 環境拒絕 `supabase login`                                  | 需 PTY 包裝                                  | 已用 pywinpty 啟動官方登入流程；一般用戶直接在自己終端 `supabase login` 即可                                      |
@@ -56,5 +56,5 @@
 ## E. 安全 / 清理確認（非阻塞）
 
 - 所有雲端測試帳號、書店、投稿、圖片 metadata、審計列已刪除；`auth.users=0`、`profiles=0`、`bookstores=0`、`storage.objects=0`、`audit_logs=0`。
-- 本機暫存密碼與金鑰檔已刪除；SHA-1 備份 bundle 保留在系統暫存目錄（`C:\Users\van\AppData\Local\Temp\hkb-backup-sha1\`）。
+- 本機暫存密碼與金鑰檔已刪除；SHA-1 備份 bundle 保留在系統暫存目錄（`%LOCALAPPDATA%\Temp\hkb-backup-sha1\`）。
 - 未建立或提交 `.env.local`；倉庫不含任何 secret 值。

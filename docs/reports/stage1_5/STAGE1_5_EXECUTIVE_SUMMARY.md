@@ -1,7 +1,7 @@
 # Stage 1.5 Executive Summary — Remote Integration & Production Environment Activation
 
 - **日期**：2026-12-31（UTC）
-- **專案**：`E:\Opencode_project\hk-bookstore-atlas`
+- **專案**：`<PROJECT_ROOT>`
 - **GitHub Repository**：<https://github.com/VANsMAN-BBS/hk-bookstore-atlas>（public，預設分支 `main`）
 - **GitHub Pages**：<https://vansman-bbs.github.io/hk-bookstore-atlas/>（已啟用、已部署）
 - **Supabase 專案**：`hk-bookstore-atlas-staging`（ref `yexmvjeowzawkrtzlbfs`，region `ap-southeast-1`，Free plan）
@@ -57,7 +57,7 @@
 3. **Supabase 區域**：`ap-east-1`（香港）為私有區域，API 回傳 `ap-east-1 is a private region at the moment; please contact support with your use-case.`；依用戶事先確認的備選方案改用 `ap-southeast-1`（新加坡）。
 4. **Supabase CLI 登入**：本機 CLI 3.8.0 在非 TTY/代理環境拒絕自動登入，改以暫時的 PTY 包裝啟動官方瀏覽器授權流程，由用戶完成登入及輸入驗證碼；token 存於 Windows Credential Manager。
 5. **測試隔離**：所有雲端驗證資料（測試會員、測試書店、待審圖片、審計列）均於測試後以可信 SQL／Storage API 清除；不留下任何 ADMIN 或測試帳號。
-6. **網絡**：本機對 `github.com` 的系統 DNS 解析 IP 不可達，透過本機既有代理 `127.0.0.1:7897` 完成 git 操作；GitHub API、Supabase HTTPS 直連正常；Supabase pooler 直連較慢（約 6–27 秒），因此雲端 catalog 查詢改用 Management API SQL 端點（HTTPS）。
+6. **網絡**：本機對 `github.com` 的系統 DNS 解析 IP 不可達，透過本機既有代理 `127.0.0.1:<LOCAL_PROXY_PORT>` 完成 git 操作；GitHub API、Supabase HTTPS 直連正常；Supabase pooler 直連較慢（約 6–27 秒），因此雲端 catalog 查詢改用 Management API SQL 端點（HTTPS）。
 
 ---
 
