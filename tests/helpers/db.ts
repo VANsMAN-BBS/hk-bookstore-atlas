@@ -21,6 +21,8 @@ export async function openTestClient(): Promise<DbClient> {
 export async function cleanAllData(client: DbClient): Promise<void> {
   await client.query(`
     truncate table
+      public.sync_state,
+      public.sync_runs,
       public.audit_logs,
       public.data_sources,
       public.bookstore_images,

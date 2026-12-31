@@ -2,7 +2,9 @@
 
 以香港為地理範圍、**由 GitHub 驅動提交、人工審核與版本管理**的社區協作實體書店資料庫與地圖網站。
 
-**公眾提交資料不需要 HK Bookstore Atlas 網站帳號**：透過 GitHub Issue Forms 提交新書店或更正 → GitHub Actions 自動預檢（格式、重複候選）→ 維護者人工審核 → 審核通過後由 Pull Request 把變更合併入 `data/snapshots/bookstores.json`（正式資料權威版本）。網站（GitHub Pages）只從 Supabase PostgreSQL 讀取已公開的資料；GitHub → Supabase 的自動同步屬下一階段（Stage 3）。
+**公眾提交資料不需要 HK Bookstore Atlas 網站帳號**：透過 GitHub Issue Forms 提交新書店或更正 → GitHub Actions 自動預檢（格式、重複候選）→ 維護者人工審核 → 審核通過後由 Pull Request 把變更合併入 `data/snapshots/bookstores.json`（正式資料權威版本）。網站（GitHub Pages）只從 Supabase PostgreSQL 讀取已公開的資料；合併到 `main` 的快照透過 Stage 3 同步 workflow 套用到 staging（production 同步尚未開放）。
+
+> **Stage 3 狀態：`PASS_WITH_REVIEW`**（資料採集工作簿、本地圖片庫與 GitHub JSON → Supabase staging 同步）。原始香港書店資料已唯讀抽取成可編輯的本地 Excel 管理工作簿（6 工作表、驗證、篩選、篩選器）與本地圖片資料夾，全部位於 ignored 的 `maintenance/local/`，候選未核實前不會寫入正式快照或 staging。同步引擎支援 validate / diff / plan / execute / verify / status、advisory lock、交易回滾、idempotency、舊 commit 拒絕、漂移偵測與 `sync_runs` 審計；staging 以受保護的 `data-sync` environment 驗證空快照同步（`SYNCED` → `ALREADY_SYNCED`），非空書店雲端同步待人工核實真實資料後才會發生。詳見 [`docs/DATA_INTAKE.md`](docs/DATA_INTAKE.md) 與 [`docs/reports/stage3/`](docs/reports/stage3/README.md)。
 
 > **Stage 2 狀態：`PASS_WITH_REVIEW`**（GitHub 原生提交與審核流程已上線）。網站已移除帳號註冊／登入／站內投稿；Issue Forms、自動預檢、重複候選、人工審核狀態機、審核通過後產生正式資料 PR 均已實現並經真實 GitHub 遠端驗證；部分邊界情境（未授權協作者、已合併 PR、成功更新 PR）未在遠端完整覆蓋，見 [`docs/reports/stage2/KNOWN_LIMITATIONS.md`](docs/reports/stage2/KNOWN_LIMITATIONS.md)。**Stage 2 不包含 Supabase 自動同步**，正式快照目前仍為空。
 >
@@ -11,22 +13,22 @@
 > - 提交新書店：<https://github.com/VANsMAN-BBS/hk-bookstore-atlas/issues/new?template=new-bookstore.yml>
 > - 更正書店資料：<https://github.com/VANsMAN-BBS/hk-bookstore-atlas/issues/new?template=update-bookstore.yml>
 > - 投稿指南：[CONTRIBUTING.md](CONTRIBUTING.md) · 目前架構：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-> - 階段報告：[Stage 2.5](docs/reports/stage2_5/README.md) · [Stage 2](docs/reports/stage2/README.md) · [Stage 1.5](docs/reports/stage1_5/README.md) · [Stage 1](docs/reports/stage1/FINAL_REPORT.md)
+> - 階段報告：[Stage 3](docs/reports/stage3/README.md) · [Stage 2.5](docs/reports/stage2_5/README.md) · [Stage 2](docs/reports/stage2/README.md) · [Stage 1.5](docs/reports/stage1_5/README.md) · [Stage 1](docs/reports/stage1/FINAL_REPORT.md)
 
 > **Stage 2.5 狀態：`PASS_WITH_REVIEW`**（倉庫治理、安全加固與衛生）。GitHub `main` 已由 Ruleset 保護（禁止直接推送／force push／刪除；PR 必須通過 CI 兩個必要檢查），Actions 固定 full SHA、限制白名單並要求 `repo:check`；自動 PR 由 `publish` workflow 以內建 `GITHUB_TOKEN` 核准其 pending `pull_request` CI run（無 PAT）。所有受追蹤檔案已脫敏，並以 `pnpm repo:check` 在本地與 CI 防止敏感資訊、本機路徑、過程文件及受保護檔案回歸。殘餘：舊 Git 歷史仍含 Stage 2.5 前的本機路徑與個人帳號資料（無憑證；未重寫歷史），單人維護故 Ruleset 不設必要審批數；詳見 [`docs/reports/stage2_5/KNOWN_LIMITATIONS.md`](docs/reports/stage2_5/KNOWN_LIMITATIONS.md)。
 
 ## 技術棧（已鎖定）
 
-| 層              | 方案                                                                                                                 |
-| --------------- | -------------------------------------------------------------------------------------------------------------------- |
-| 前端            | React 19 + TypeScript 5.9 + Vite 8 + Tailwind CSS 4 + React Router 7                                                 |
-| 地圖            | Leaflet 1.9 + OpenStreetMap 公開瓦片；詳情頁預留 Google Maps Embed API                                               |
-| 公眾提交 / 審核 | GitHub Issue Forms → Actions 自動預檢／重複候選 → 維護者 review:* 標籤 → Pull Request                                |
-| 後端 / 資料庫   | Supabase（PostgreSQL、PostgREST/RLS、Storage）；網站只用 publishable key 公開讀取                                    |
-| 套件管理        | pnpm 12 workspace monorepo                                                                                           |
-| 測試            | Vitest 5、Testing Library、真實 PostgreSQL 整合測試、submission workflow 編排測試                                    |
-| CI/CD           | GitHub Actions、GitHub Pages                                                                                         |
-| 正式資料管理    | **GitHub `data/snapshots/bookstores.json`（經審核 PR 合併）為權威版本**；Supabase 為網站執行時副本（同步屬 Stage 3） |
+| 層              | 方案                                                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 前端            | React 19 + TypeScript 5.9 + Vite 8 + Tailwind CSS 4 + React Router 7                                                                             |
+| 地圖            | Leaflet 1.9 + OpenStreetMap 公開瓦片；詳情頁預留 Google Maps Embed API                                                                           |
+| 公眾提交 / 審核 | GitHub Issue Forms → Actions 自動預檢／重複候選 → 維護者 review:* 標籤 → Pull Request                                                            |
+| 後端 / 資料庫   | Supabase（PostgreSQL、PostgREST/RLS、Storage）；網站只用 publishable key 公開讀取                                                                |
+| 套件管理        | pnpm 12 workspace monorepo                                                                                                                       |
+| 測試            | Vitest 5、Testing Library、真實 PostgreSQL 整合測試、submission workflow 編排測試                                                                |
+| CI/CD           | GitHub Actions、GitHub Pages                                                                                                                     |
+| 正式資料管理    | **GitHub `data/snapshots/bookstores.json`（經審核 PR 合併）為權威版本**；Supabase staging 由 Stage 3 同步 workflow 套用（production 同步未開放） |
 
 ## 專案結構
 
@@ -34,25 +36,29 @@
 apps/web/                  React + Vite 前端（首頁、名錄、詳情、404、Leaflet 地圖；只讀公開資料）
 packages/shared/           共用型別、受控字典（18 區、13 類別、狀態、圖片限制）、GitHub 提交 URL 與標籤常數
 packages/database/         對應 SQL migration 的手寫資料表 row 型別
-packages/data-tools/       JSON Schema 驗證、CSV 映射、匯入規劃/執行、快照匯出
+packages/data-tools/       JSON Schema 驗證、CSV 映射、匯入規劃/執行、快照匯出、Stage 3 同步引擎
 packages/submissions/      Stage 2 GitHub 提交工具：Issue Form 解析、正規化、營業時間、驗證、重複候選、
                            快照建構、留言/PR 文字、GitHub client、編排邏輯與測試
 scripts/submission/        workflow 進入點（preflight / publish / lifecycle / moderate）
+scripts/data-intake/       唯讀抽取、去重、Excel 工作簿、圖片資料夾、validate / diff / export CLI
+scripts/data-sync/         GitHub JSON 快照 → Supabase 同步 CLI（validate / diff / plan / execute / verify / status）
 scripts/repo-check/        本地與 CI 共用的倉庫健康／脫敏／Git 排除／Markdown／依賴檢查
 scripts/                   validate-data / import-data / export-data / db 測試工具 / Pages 驗證
 maintenance/README.md      本地過程／審計資料保留約定（maintenance/local/ 已被 gitignore）
 .github/ISSUE_TEMPLATE/    new-bookstore.yml、update-bookstore.yml、config.yml（公開提交表單）
-.github/workflows/         CI、GitHub Pages 部署、手動受控匯入，以及 validate-submission /
-                           publish-approved-submission / submission-pr-lifecycle / moderate-submission
+.github/workflows/         CI、GitHub Pages 部署、手動受控匯入、staging 快照同步，以及 validate-submission /
+                           publish-approved-submission / submission-pr-lifecycle / moderate-submission / sync-snapshot
 data/
   snapshots/bookstores.json  正式資料權威版本（經審核 PR 合併；目前刻意為空，0 書店）
   schemas/                 JSON Schema 2020-12（bookstore.schema.json、import.schema.json）
   dictionaries/            行政區、類別、狀態字典
   imports/                 CSV 模板與匯入流程說明（Stage 3 同步前的受控工具）
-supabase/                  既有 7 個 migration、RLS、Storage（Stage 2 未改動；貢獻表已不被網站使用）
+supabase/                  8 個 migration（含 Stage 3 sync_runs / sync_state）、RLS、Storage；貢獻表已不被網站使用
 tests/                     真實 PostgreSQL schema/RLS/moderation/storage 測試、資料工具整合測試、
                            workflow / Issue Forms / 產品變更靜態測試
-docs/ARCHITECTURE.md       目前系統架構（Stage 2.5 後）
+docs/ARCHITECTURE.md       目前系統架構（Stage 3 後）
+docs/DATA_INTAKE.md        資料採集、工作簿使用與候選匯出指南
+docs/reports/stage3/       Stage 3 採集、工作簿、同步引擎、staging 驗證、安全、測試、限制與交接
 docs/reports/stage2_5/     Stage 2.5 治理、脫敏、GitHub 規則、workflow 安全、防回歸、測試與交接
 docs/reports/stage2/       Stage 2 報告（提交、預檢、審核、PR、安全、測試、限制、交接）
 docs/reports/stage1_5/     Stage 1.5 遠端整合報告
@@ -88,6 +94,13 @@ pnpm submission:preflight         # Issue 自動預檢
 pnpm submission:publish           # review:approved 後的正式資料 PR
 pnpm submission:lifecycle         # PR closed 後的 Issue 狀態
 pnpm submission:moderate          # review:* 標籤狀態機
+
+# Stage 3 本地資料採集與同步（本地產物只留 maintenance/local/，永不直接改正式快照）
+pnpm data:intake:build            # 原始來源 → 本地 Excel 工作簿、dataset、圖片資料夾
+pnpm data:intake:validate         # 驗證可編輯工作簿
+pnpm data:intake:diff             # 工作簿對比正式快照（只讀）
+pnpm data:intake:export -- --confirm --reviewer "<REVIEWER>"   # 匯出已確認候選
+pnpm data:sync:validate|diff|plan|execute|verify|status -- --env local|staging --commit <sha>
 ```
 
 ### 公眾如何提交資料（GitHub，不需要網站帳號）
@@ -114,9 +127,9 @@ pnpm db:stop
 
 ```bash
 pnpm db:test:start                # docker run postgres:16，port 55432
-pnpm db:test:reset                # 重建 schema、bootstrap、套用全部 7 個 migration
+pnpm db:test:reset                # 重建 schema、bootstrap、套用全部 8 個 migration
 pnpm test:db                      # 32 個 schema / RLS / moderation / storage 測試
-pnpm test:data:integration        # 5 個真實 DB 匯入匯出整合測試
+pnpm test:data:integration        # 16 個真實 DB 匯入匯出與同步整合測試（含 11 個 Stage 3 同步情境）
 pnpm db:test:stop
 ```
 

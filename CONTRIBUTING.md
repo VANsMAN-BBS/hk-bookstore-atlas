@@ -150,7 +150,7 @@ categories: GENERAL, INDEPENDENT
    ↓ review:approved 且操作者是授權維護者
 Workflow 建立只修改 data/snapshots/bookstores.json 的 Pull Request
    ↓ 維護者檢視並合併
-正式 JSON 更新；Issue 加上 sync:pending 並關閉（Supabase 同步屬後續階段，網站暫未更新）
+正式 JSON 更新；Issue 加上 sync:pending 並關閉；同步 workflow 會把已合併快照套用到 Supabase staging（production 未開放）
 ```
 
 | 標籤                                   | 意思                                                   |
@@ -253,8 +253,9 @@ pnpm db:test:start && pnpm db:test:reset && pnpm test:db && pnpm test:data:integ
 - **本地忽略與過程資料**：`maintenance/local/` 已被 `.gitignore` 排除；原始審計、命令輸出、草稿、臨時測試資料、checklist 放這裡，不要提交。正式文件放 `README.md`、`CONTRIBUTING.md`、`docs/**`、套件 README；階段最終報告放 `docs/reports/stage*/` 並只保留整理後版本。完整規範見 [maintenance/README.md](maintenance/README.md) 與 [docs/reports/stage2_5/REGRESSION_PREVENTION.md](docs/reports/stage2_5/REGRESSION_PREVENTION.md)。
 - **提交前脫敏**：公開文件不得有本機絕對路徑、個人電郵、個人帳號 ID、真實憑證或本地代理設定；用 `<PROJECT_ROOT>`、`%LOCALAPPDATA%`、`%USERPROFILE%`、`<LOCAL_TEMP>`、`127.0.0.1:<LOCAL_PROXY_PORT>` 等佔位符。`pnpm repo:check` 會在本地與 CI 掃描追蹤清單與未追蹤未忽略檔案，**不要用 `.gitignore` 當唯一防線**；已追蹤的 `.env`／金鑰即使命中 ignore 規則仍會被偵測。
 - **新增依賴**：先確認必要性；更新 `package.json`／lockfile 並把套件名加入 `scripts/repo-check/policy.ts` 的 `ALLOWED_DEPENDENCIES`（連同測試）；`pnpm repo:check` 會阻擋未審核依賴。
-- **新增 migration**：保留現有 7 個 migrations 不改；新檔依序編號並受追蹤；不修改正式快照內容（除經 Issue → 審核 → PR 流程）。
-- **`.env` 模板**：只允許空白 `.env.example`、`.env.template`、`.env.sample`；`.env`／`.env.local` 等永不提交。GitHub Actions 只在 `data-maintenance` environment 使用 `SUPABASE_DB_URL`，Issue 提交流程不得引用任何 DB／Supabase secret。
+- **新增 migration**：保留現有 8 個 migrations 不改；新檔依序編號並受追蹤；不修改正式快照內容（除經 Issue → 審核 → PR 流程）。
+- **`.env` 模板**：只允許空白 `.env.example`、`.env.template`、`.env.sample`；`.env`／`.env.local` 等永不提交。GitHub Actions 只在 `data-maintenance`（`SUPABASE_DB_URL`）與受保護 `data-sync`（`SUPABASE_SYNC_DATABASE_URL`，僅 staging）environment 使用 DB secret；Issue 提交流程與前端不得引用任何 DB／Supabase secret。
+- **本地書店資料採集**：原始資料唯讀抽取到 ignored 的 `maintenance/local/`，工作簿候選需經 `pnpm data:intake:validate`、`diff`、人工確認 `export` 後，再走本文件的 Issue／PR 流程；不可把未核實候選直接寫入正式快照或 staging。詳見 [docs/DATA_INTAKE.md](docs/DATA_INTAKE.md)。
 - **已付費／付費功能**：本專案不需升級 GitHub plan 即可維持此治理設定；不要為了觸發 CI 引入長期 PAT（本階段以內建 `GITHUB_TOKEN` 核准 PR 的原生 `pull_request` CI run 解決）。
 
 ## 授權

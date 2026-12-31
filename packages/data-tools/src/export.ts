@@ -1,4 +1,4 @@
-import type { Pool, QueryResultRow } from 'pg';
+import type { Pool, PoolClient, QueryResultRow } from 'pg';
 import {
   SNAPSHOT_SCHEMA_VERSION,
   type BookstoreSnapshot,
@@ -147,8 +147,8 @@ function groupByBookstore<T extends { bookstore_id: string }>(rows: T[]): Map<st
  * database snapshot. Only publicly approved images are included; pending,
  * rejected or copyright-uncleared images never leave the database.
  */
-export async function exportSnapshot(
-  pool: Pool,
+export async function exportSnapshotFromClient(
+  client: PoolClient,
   options: ExportOptions = {},
 ): Promise<BookstoreSnapshot> {
   const now = options.generatedAt ?? new Date();
@@ -156,12 +156,7 @@ export async function exportSnapshot(
   const dataVersion = options.dataVersion ?? defaultDataVersion(now);
   const generator = options.generator ?? 'hk-bookstore-atlas data-tools/0.1.0';
 
-  const client = await pool.connect();
-  let bookstores: SnapshotBookstore[];
-  try {
-    await client.query('begin transaction isolation level repeatable read read only');
-
-    const bookstoreRows = await client.query<BookstoreRow>(`
+  const bookstoreRows = await client.query<BookstoreRow>(`
       select
         id, slug, name_zh, name_en, name_original, description, operator_name,
         official_website, contact_phone, status,
@@ -170,20 +165,20 @@ export async function exportSnapshot(
       from public.bookstores
       order by slug
     `);
-    const locationRows = await client.query<LocationRow>(`
+  const locationRows = await client.query<LocationRow>(`
       select
         id, bookstore_id, branch_name, district, address_zh, address_en,
         latitude, longitude, google_maps_place_id, location_note, is_primary
       from public.bookstore_locations
       order by bookstore_id, is_primary desc, id
     `);
-    const categoryRows = await client.query<CategoryRow>(`
+  const categoryRows = await client.query<CategoryRow>(`
       select bc.bookstore_id, c.code
       from public.bookstore_categories bc
       join public.categories c on c.id = bc.category_id
       order by bc.bookstore_id, c.sort_order, c.code
     `);
-    const hourRows = await client.query<OpeningHoursRow>(`
+  const hourRows = await client.query<OpeningHoursRow>(`
       select
         id, bookstore_id, location_id, day_of_week,
         to_char(specific_date, 'YYYY-MM-DD') as specific_date,
@@ -197,7 +192,7 @@ export async function exportSnapshot(
       order by bookstore_id, location_id nulls first, day_of_week nulls first,
         specific_date nulls first, opens_at nulls first, id
     `);
-    const imageRows = await client.query<ImageRow>(`
+  const imageRows = await client.query<ImageRow>(`
       select
         id, bookstore_id, location_id, image_type, storage_path, source_type,
         source_url, copyright_status, caption, alt_text_zh, alt_text_en,
@@ -209,7 +204,7 @@ export async function exportSnapshot(
         and copyright_status in ('AUTHORIZED', 'PUBLIC_DOMAIN', 'LICENSED')
       order by bookstore_id, is_cover desc, id
     `);
-    const sourceRows = await client.query<SourceRow>(`
+  const sourceRows = await client.query<SourceRow>(`
       select
         id, bookstore_id, location_id, field_name, source_type, source_url,
         source_title, publisher, collected_at, verified_at, trust_level, notes
@@ -217,116 +212,103 @@ export async function exportSnapshot(
       order by bookstore_id, field_name, collected_at, id
     `);
 
-    await client.query('commit');
+  await client.query('commit');
 
-    const locationsByBookstore = groupByBookstore(locationRows.rows);
-    const categoriesByBookstore = groupByBookstore(categoryRows.rows);
-    const hoursByBookstore = groupByBookstore(hourRows.rows);
-    const imagesByBookstore = groupByBookstore(imageRows.rows);
-    const sourcesByBookstore = groupByBookstore(sourceRows.rows);
+  const locationsByBookstore = groupByBookstore(locationRows.rows);
+  const categoriesByBookstore = groupByBookstore(categoryRows.rows);
+  const hoursByBookstore = groupByBookstore(hourRows.rows);
+  const imagesByBookstore = groupByBookstore(imageRows.rows);
+  const sourcesByBookstore = groupByBookstore(sourceRows.rows);
 
-    bookstores = bookstoreRows.rows.map((row) => {
-      const locations: SnapshotLocation[] = (locationsByBookstore.get(row.id) ?? []).map((loc) => ({
-        id: loc.id,
-        branch_name: loc.branch_name,
-        district: loc.district as DistrictCode,
-        address_zh: loc.address_zh,
-        address_en: loc.address_en,
-        latitude: Number(loc.latitude),
-        longitude: Number(loc.longitude),
-        google_maps_place_id: loc.google_maps_place_id,
-        location_note: loc.location_note,
-        is_primary: loc.is_primary,
-      }));
+  const bookstores = bookstoreRows.rows.map((row) => {
+    const locations: SnapshotLocation[] = (locationsByBookstore.get(row.id) ?? []).map((loc) => ({
+      id: loc.id,
+      branch_name: loc.branch_name,
+      district: loc.district as DistrictCode,
+      address_zh: loc.address_zh,
+      address_en: loc.address_en,
+      latitude: Number(loc.latitude),
+      longitude: Number(loc.longitude),
+      google_maps_place_id: loc.google_maps_place_id,
+      location_note: loc.location_note,
+      is_primary: loc.is_primary,
+    }));
 
-      const categories: CategoryCode[] = (categoriesByBookstore.get(row.id) ?? []).map(
-        (category) => category.code as CategoryCode,
-      );
+    const categories: CategoryCode[] = (categoriesByBookstore.get(row.id) ?? []).map(
+      (category) => category.code as CategoryCode,
+    );
 
-      const openingHours: SnapshotOpeningHours[] = (hoursByBookstore.get(row.id) ?? []).map(
-        (hour) => ({
-          id: hour.id,
-          location_id: hour.location_id,
-          day_of_week: (hour.day_of_week as Weekday | null) ?? null,
-          specific_date: hour.specific_date,
-          is_closed: hour.is_closed,
-          is_24_hours: hour.is_24_hours,
-          opens_at: hour.opens_at,
-          closes_at: hour.closes_at,
-          closes_next_day: hour.closes_next_day,
-          valid_from: hour.valid_from,
-          valid_until: hour.valid_until,
-          note: hour.note,
-        }),
-      );
+    const openingHours: SnapshotOpeningHours[] = (hoursByBookstore.get(row.id) ?? []).map(
+      (hour) => ({
+        id: hour.id,
+        location_id: hour.location_id,
+        day_of_week: (hour.day_of_week as Weekday | null) ?? null,
+        specific_date: hour.specific_date,
+        is_closed: hour.is_closed,
+        is_24_hours: hour.is_24_hours,
+        opens_at: hour.opens_at,
+        closes_at: hour.closes_at,
+        closes_next_day: hour.closes_next_day,
+        valid_from: hour.valid_from,
+        valid_until: hour.valid_until,
+        note: hour.note,
+      }),
+    );
 
-      const images: SnapshotImage[] = (imagesByBookstore.get(row.id) ?? []).map((image) => ({
-        id: image.id,
-        location_id: image.location_id,
-        image_type: image.image_type as ImageType,
-        storage_path: image.storage_path,
-        source_type: image.source_type as ImageSourceType,
-        source_url: image.source_url,
-        copyright_status: image.copyright_status as Exclude<
-          CopyrightStatus,
-          'PENDING' | 'REJECTED'
-        >,
-        caption: image.caption,
-        alt_text_zh: image.alt_text_zh,
-        alt_text_en: image.alt_text_en,
-        attribution: image.attribution,
-        license_note: image.license_note,
-        is_cover: image.is_cover,
-        created_at: toIso(image.created_at),
-      }));
+    const images: SnapshotImage[] = (imagesByBookstore.get(row.id) ?? []).map((image) => ({
+      id: image.id,
+      location_id: image.location_id,
+      image_type: image.image_type as ImageType,
+      storage_path: image.storage_path,
+      source_type: image.source_type as ImageSourceType,
+      source_url: image.source_url,
+      copyright_status: image.copyright_status as Exclude<CopyrightStatus, 'PENDING' | 'REJECTED'>,
+      caption: image.caption,
+      alt_text_zh: image.alt_text_zh,
+      alt_text_en: image.alt_text_en,
+      attribution: image.attribution,
+      license_note: image.license_note,
+      is_cover: image.is_cover,
+      created_at: toIso(image.created_at),
+    }));
 
-      const sources: SnapshotSource[] = (sourcesByBookstore.get(row.id) ?? []).map((source) => ({
-        id: source.id,
-        location_id: source.location_id,
-        field_name: source.field_name,
-        source_type: source.source_type as DataSourceType,
-        source_url: source.source_url,
-        source_title: source.source_title,
-        publisher: source.publisher,
-        collected_at: toIso(source.collected_at),
-        verified_at: toIsoOrNull(source.verified_at),
-        trust_level: source.trust_level,
-        notes: source.notes,
-      }));
+    const sources: SnapshotSource[] = (sourcesByBookstore.get(row.id) ?? []).map((source) => ({
+      id: source.id,
+      location_id: source.location_id,
+      field_name: source.field_name,
+      source_type: source.source_type as DataSourceType,
+      source_url: source.source_url,
+      source_title: source.source_title,
+      publisher: source.publisher,
+      collected_at: toIso(source.collected_at),
+      verified_at: toIsoOrNull(source.verified_at),
+      trust_level: source.trust_level,
+      notes: source.notes,
+    }));
 
-      return {
-        id: row.id,
-        slug: row.slug,
-        name_zh: row.name_zh,
-        name_en: row.name_en,
-        name_original: row.name_original,
-        description: row.description,
-        operator_name: row.operator_name,
-        official_website: row.official_website,
-        contact_phone: row.contact_phone,
-        status: row.status as SnapshotBookstore['status'],
-        established_at: row.established_at,
-        verified_at: toIsoOrNull(row.verified_at),
-        created_at: toIso(row.created_at),
-        updated_at: toIso(row.updated_at),
-        version: row.version,
-        locations,
-        categories,
-        opening_hours: openingHours,
-        images,
-        sources,
-      };
-    });
-  } catch (error) {
-    try {
-      await client.query('rollback');
-    } catch {
-      // Preserve the original error.
-    }
-    throw error;
-  } finally {
-    client.release();
-  }
+    return {
+      id: row.id,
+      slug: row.slug,
+      name_zh: row.name_zh,
+      name_en: row.name_en,
+      name_original: row.name_original,
+      description: row.description,
+      operator_name: row.operator_name,
+      official_website: row.official_website,
+      contact_phone: row.contact_phone,
+      status: row.status as SnapshotBookstore['status'],
+      established_at: row.established_at,
+      verified_at: toIsoOrNull(row.verified_at),
+      created_at: toIso(row.created_at),
+      updated_at: toIso(row.updated_at),
+      version: row.version,
+      locations,
+      categories,
+      opening_hours: openingHours,
+      images,
+      sources,
+    };
+  });
 
   const snapshot: BookstoreSnapshot = {
     schema_version: SNAPSHOT_SCHEMA_VERSION,
@@ -346,4 +328,30 @@ export async function exportSnapshot(
     );
   }
   return snapshot;
+}
+
+/**
+ * Export approved formal data as a canonical snapshot in a repeatable-read,
+ * read-only transaction. Only publicly approved images are included.
+ */
+export async function exportSnapshot(
+  pool: Pool,
+  options: ExportOptions = {},
+): Promise<BookstoreSnapshot> {
+  const client = await pool.connect();
+  try {
+    await client.query('begin transaction isolation level repeatable read read only');
+    const snapshot = await exportSnapshotFromClient(client, options);
+    await client.query('commit');
+    return snapshot;
+  } catch (error) {
+    try {
+      await client.query('rollback');
+    } catch {
+      // Preserve the original error.
+    }
+    throw error;
+  } finally {
+    client.release();
+  }
 }

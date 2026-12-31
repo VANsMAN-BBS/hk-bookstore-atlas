@@ -1,6 +1,29 @@
 # Documentation
 
-## Stage 2.5 — 倉庫治理與安全（最新，現況）
+## Stage 3 — 資料採集工作簿與 GitHub JSON → Supabase 同步（最新，現況）
+
+- **資料採集指南**：[`DATA_INTAKE.md`](DATA_INTAKE.md)
+- **系統架構（現況）**：[`ARCHITECTURE.md`](ARCHITECTURE.md)
+- **Stage 3 交付文件**：[`reports/stage3/`](reports/stage3/README.md)（11 份文件）
+
+重點文件：
+
+- [`DATA_INTAKE.md`](DATA_INTAKE.md) — 工作簿、圖片資料夾、validate / diff / export 與人工確認流程
+- [`reports/stage3/STAGE3_EXECUTIVE_SUMMARY.md`](reports/stage3/STAGE3_EXECUTIVE_SUMMARY.md) — 最終狀態與交付摘要
+- [`reports/stage3/SYNC_ENGINE_DESIGN.md`](reports/stage3/SYNC_ENGINE_DESIGN.md) — 同步引擎、migration 與狀態機
+- [`reports/stage3/STAGING_SYNC_VERIFICATION.md`](reports/stage3/STAGING_SYNC_VERIFICATION.md) — staging 空快照真實同步證據
+- [`reports/stage3/TEST_REPORT.md`](reports/stage3/TEST_REPORT.md) — 測試與 CI／staging 結果
+- [`reports/stage3/KNOWN_LIMITATIONS.md`](reports/stage3/KNOWN_LIMITATIONS.md) — 非空 staging 未驗證等限制
+- [`reports/stage3/STAGE3_HANDOVER.md`](reports/stage3/STAGE3_HANDOVER.md) — 接手與維護
+
+目前狀態摘要：
+
+- 網站：<https://vansman-bbs.github.io/hk-bookstore-atlas/>（只讀公開資料；無登入／註冊／站內投稿）
+- 正式資料權威版本：`data/snapshots/bookstores.json`（仍為空基線，0 書店）
+- Supabase staging：`hk-bookstore-atlas-staging`（ref `yexmvjeowzawkrtzlbfs`）；Stage 3 以受保護的 `data-sync` environment 同步已合併快照（已驗證空快照；非空待人工核實真實資料）；**production 未使用**
+- 本地資料採集產物：`maintenance/local/bookstore-intake/` 與 `maintenance/local/bookstore-images/`（ignored；127 個未核實候選，`READY_FOR_SUBMISSION = 0`）
+
+## Stage 2.5 — 倉庫治理與安全（前一階段）
 
 - **系統架構（現況）**：[`ARCHITECTURE.md`](ARCHITECTURE.md)
 - **貢獻指南**：[`../CONTRIBUTING.md`](../CONTRIBUTING.md)
@@ -25,7 +48,7 @@
 - 網站：<https://vansman-bbs.github.io/hk-bookstore-atlas/>（只讀公開資料；無登入／註冊／站內投稿）
 - GitHub：<https://github.com/VANsMAN-BBS/hk-bookstore-atlas>（Issue Forms → 自動預檢 → 人工審核 → Pull Request；`main` 受 Ruleset 保護）
 - 正式資料權威版本：`data/snapshots/bookstores.json`（仍為空基線，0 書店）
-- Supabase staging：`hk-bookstore-atlas-staging`（ref `yexmvjeowzawkrtzlbfs`，`ap-southeast-1`，Free plan；**Stage 2／2.5 不寫入**；同步屬 Stage 3）
+- Supabase staging：`hk-bookstore-atlas-staging`（ref `yexmvjeowzawkrtzlbfs`，`ap-southeast-1`，Free plan；Stage 2／2.5 未寫入，Stage 3 起由同步 workflow 套用已合併快照）
 - 本地衛生閘：`pnpm repo:check`（與 CI 共用）；過程性資料只留 `maintenance/local/`（ignored）
 
 ## Stage 2 — GitHub 原生提交與審核（前一階段，仍為現行提交流程）
