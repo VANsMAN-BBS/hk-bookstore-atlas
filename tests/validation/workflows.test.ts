@@ -312,15 +312,14 @@ describe('secret hygiene', () => {
     expect(violations).toEqual([]);
   });
 
-  it('keeps the repository snapshot free of private keys or fabricated bookstores', () => {
+  it('keeps the repository snapshot free of private keys and server-only values', () => {
     const snapshot = JSON.parse(
       readFileSync(path.join(rootDir, 'data', 'snapshots', 'bookstores.json'), 'utf8'),
     ) as { bookstores: unknown[]; schema_version: string; generated_at: string };
     expect(snapshot.schema_version).toBe('1.0.0');
     expect(Array.isArray(snapshot.bookstores)).toBe(true);
-    // Baseline is intentionally empty: no fabricated or unverified bookstore is
-    // presented as official data before real moderated content is imported.
-    expect(snapshot.bookstores).toEqual([]);
+    // Approved PR branches legitimately contain bookstores; `pnpm validate:data`
+    // enforces the schema/content-hash rules while this test guards secret hygiene.
     expect(JSON.stringify(snapshot)).not.toMatch(/service_role|supabase\.co/i);
   });
 });
