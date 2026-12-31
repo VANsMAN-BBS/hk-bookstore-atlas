@@ -53,6 +53,8 @@ class FakeGitHub implements SubmissionGitHub {
   nextCommentId = 1;
   nextPrNumber = 1000;
   failCreatePull: Error | null = null;
+  failDispatchWorkflow: Error | null = null;
+  dispatchedWorkflows: Array<{ workflowFile: string; ref: string }> = [];
 
   addIssue(input: {
     number: number;
@@ -194,6 +196,10 @@ class FakeGitHub implements SubmissionGitHub {
       body: input.body,
     });
     return { number, htmlUrl };
+  }
+  async dispatchWorkflow(workflowFile: string, ref: string): Promise<void> {
+    if (this.failDispatchWorkflow) throw this.failDispatchWorkflow;
+    this.dispatchedWorkflows.push({ workflowFile, ref });
   }
   async closeIssue(issueNumber: number, stateReason: 'completed' | 'not_planned'): Promise<void> {
     const issue = this.issues.get(issueNumber);
@@ -588,6 +594,10 @@ describe('publish orchestration', () => {
     expect(pull.body).toContain('不會被寫入 `images`');
     expect(pull.body).toContain('不會自動修改 Supabase');
     expect(github.prLabels.get(1000)).toEqual([SUBMISSION_LABELS.submissionNew]);
+    expect(result.message).toBe('ci-dispatched');
+    expect(github.dispatchedWorkflows).toEqual([
+      { workflowFile: 'ci.yml', ref: 'submission/issue-21' },
+    ]);
 
     const snapshot = readSnapshot();
     expect(validateSnapshotData(snapshot)).toEqual({ valid: true, issues: [] });
@@ -615,6 +625,24 @@ describe('publish orchestration', () => {
     expect(publishComments).toHaveLength(1);
     expect(publishComments[0]?.body).toContain('#1000');
     expect(publishComments[0]?.body).toContain('submission/issue-21');
+  });
+
+  it('keeps the created PR when CI dispatch fails and reports the failure in the result', async () => {
+    const github = new FakeGitHub();
+    const git = makeGit();
+    approvedNewIssueBody(github, 33);
+    github.failDispatchWorkflow = new Error('Resource not accessible by integration');
+    const result = await runPublish({
+      ...publishDeps(github, git),
+      issueNumber: 33,
+      actorLogin: 'maintainer',
+    });
+    expect(result.outcome).toBe('created');
+    expect(result.prNumber).toBe(1000);
+    expect(result.message).toContain('ci-dispatch-failed');
+    expect(result.message).toContain('Resource not accessible');
+    expect(github.pulls).toHaveLength(1);
+    expect(github.botComments(33, PUBLISH_MARKER)[0]?.body).toContain('#1000');
   });
 
   it('allows the maintain role as well as admin', async () => {
@@ -1161,7 +1189,12 @@ describe('GitHub REST client', () => {
       const url =
         typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
       const { status, body } = handler(url, init ?? {});
-      return new Response(body === undefined ? '' : JSON.stringify(body), { status });
+      const responseBody = [204, 205, 304].includes(status)
+        ? null
+        : body === undefined
+          ? ''
+          : JSON.stringify(body);
+      return new Response(responseBody, { status });
     }) as typeof fetch;
   }
 
@@ -1213,6 +1246,8 @@ describe('GitHub REST client', () => {
           };
         if (url.endsWith('/pulls'))
           return { status: 201, body: { number: 8, html_url: 'https://github.com/pull/8' } };
+        if (url.endsWith('/actions/workflows/ci.yml/dispatches') && init.method === 'POST')
+          return { status: 204 };
         if (url.includes('/issues/5/comments') && (init.method ?? 'GET') === 'GET')
           return {
             status: 200,
@@ -1255,6 +1290,17 @@ describe('GitHub REST client', () => {
     expect(
       requests.find((request) => request.method === 'POST' && request.url.endsWith('/pulls'))?.body,
     ).toContain('"base":"main"');
+    await expect(client.dispatchWorkflow('ci.yml', 'submission/issue-5')).resolves.toBeUndefined();
+    expect(
+      requests.find((request) => request.url.endsWith('/actions/workflows/ci.yml/dispatches'))
+        ?.body,
+    ).toContain('"ref":"submission/issue-5"');
+    await expect(client.dispatchWorkflow('bad name', 'main')).rejects.toThrow(
+      'Invalid workflow file name',
+    );
+    await expect(client.dispatchWorkflow('ci.yml', 'bad ref!')).rejects.toThrow(
+      'Invalid workflow ref',
+    );
   });
 
   it('throws GitHubApiError with status for failed requests', async () => {

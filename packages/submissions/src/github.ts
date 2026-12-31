@@ -54,6 +54,7 @@ export interface SubmissionGitHub {
     base: string;
     body: string;
   }): Promise<{ number: number; htmlUrl: string }>;
+  dispatchWorkflow(workflowFile: string, ref: string): Promise<void>;
   closeIssue(issueNumber: number, stateReason: 'completed' | 'not_planned'): Promise<void>;
 }
 
@@ -293,6 +294,19 @@ export function createGitHubClient(options: GitHubClientOptions): SubmissionGitH
         body: input.body,
       });
       return { number: Number(raw?.number ?? 0), htmlUrl: raw?.html_url ?? '' };
+    },
+    async dispatchWorkflow(workflowFile, ref) {
+      if (!/^[A-Za-z0-9_.-]+\.ya?ml$/.test(workflowFile)) {
+        throw new Error('Invalid workflow file name');
+      }
+      if (!/^[A-Za-z0-9._/-]+$/.test(ref)) {
+        throw new Error('Invalid workflow ref');
+      }
+      await request<unknown>(
+        'POST',
+        `${repoPath}/actions/workflows/${encodeURIComponent(workflowFile)}/dispatches`,
+        { ref },
+      );
     },
     async closeIssue(issueNumber, stateReason) {
       await request<RawIssue>('PATCH', `${repoPath}/issues/${issueNumber}`, {
