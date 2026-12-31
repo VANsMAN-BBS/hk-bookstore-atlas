@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+coverage/
+*.tsbuildinfo
+
+# Environment files (never commit credentials)
+.env
+.env.*
+!.env.example
+
+# Local Supabase state
+supabase/.temp/
+supabase/.branches/
+supabase/.env
+
+# Local data import plans and scratch output
+.import-plans/
+*.local.json
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Editors and operating systems
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Test artefacts
+playwright-report/
+test-results/

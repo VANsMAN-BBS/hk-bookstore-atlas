@@ -1,0 +1,60 @@
+{
+  "dictionary": "categories",
+  "version": "1.0.0",
+  "description": "Controlled bookstore category dictionary. Mirrors public.categories seeded by migration 20261231000300_reference_data.sql.",
+  "items": [
+    { "code": "GENERAL", "name_zh": "綜合書店", "name_en": "General Bookstore", "sort_order": 10 },
+    {
+      "code": "INDEPENDENT",
+      "name_zh": "獨立書店",
+      "name_en": "Independent Bookstore",
+      "sort_order": 20
+    },
+    {
+      "code": "SECOND_HAND",
+      "name_zh": "二手書店",
+      "name_en": "Second-hand Bookstore",
+      "sort_order": 30
+    },
+    {
+      "code": "FOREIGN_LANGUAGE",
+      "name_zh": "外文書店",
+      "name_en": "Foreign-language Bookstore",
+      "sort_order": 40
+    },
+    {
+      "code": "ACADEMIC",
+      "name_zh": "學術書店",
+      "name_en": "Academic Bookstore",
+      "sort_order": 50
+    },
+    { "code": "ART_DESIGN", "name_zh": "藝術設計", "name_en": "Art & Design", "sort_order": 60 },
+    { "code": "PHOTOGRAPHY", "name_zh": "攝影", "name_en": "Photography", "sort_order": 70 },
+    {
+      "code": "CHILDREN",
+      "name_zh": "兒童書店",
+      "name_en": "Children's Bookstore",
+      "sort_order": 80
+    },
+    { "code": "COMIC", "name_zh": "漫畫店", "name_en": "Comics", "sort_order": 90 },
+    {
+      "code": "RELIGIOUS",
+      "name_zh": "宗教書店",
+      "name_en": "Religious Bookstore",
+      "sort_order": 100
+    },
+    { "code": "RARE_BOOKS", "name_zh": "珍稀古籍", "name_en": "Rare Books", "sort_order": 110 },
+    {
+      "code": "USED_COLLECTIBLES",
+      "name_zh": "舊物收藏",
+      "name_en": "Used & Collectibles",
+      "sort_order": 120
+    },
+    {
+      "code": "ONLINE_WITH_PHYSICAL_STORE",
+      "name_zh": "線上線下書店",
+      "name_en": "Online with Physical Store",
+      "sort_order": 130
+    }
+  ]
+}

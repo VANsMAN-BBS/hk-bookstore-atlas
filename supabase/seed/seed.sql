@@ -1,0 +1,11 @@
+-- HK Bookstore Atlas — local seed
+--
+-- The controlled category dictionary is installed by migration
+-- 20261231000300_reference_data.sql, not here, so production and local
+-- databases always share it.
+--
+-- This file intentionally contains no sample bookstores or community
+-- submissions. Fabricated rows must never masquerade as verified formal data.
+-- Local development and tests create their own clearly scoped fixtures, and
+-- test suites roll them back / clean them up.
+select 1;

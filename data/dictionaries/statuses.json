@@ -1,0 +1,45 @@
+{
+  "dictionary": "statuses",
+  "version": "1.0.0",
+  "description": "Controlled enum values mirrored from supabase/migrations/20261231000100_domain_types.sql and @hkb/shared.",
+  "items": {
+    "roles": ["MEMBER", "MODERATOR", "ADMIN"],
+    "bookstore_statuses": ["OPEN", "TEMPORARILY_CLOSED", "MOVED", "PERMANENTLY_CLOSED", "UNKNOWN"],
+    "contribution_types": [
+      "NEW_BOOKSTORE",
+      "UPDATE_BOOKSTORE",
+      "ADD_LOCATION",
+      "UPDATE_LOCATION",
+      "ADD_IMAGE",
+      "REPORT_ERROR"
+    ],
+    "contribution_statuses": ["PENDING", "IN_REVIEW", "APPROVED", "REJECTED", "NEEDS_REVISION"],
+    "image_types": ["EXTERIOR", "INTERIOR", "SHELVES", "SIGNAGE", "BOOK_COLLECTION", "OTHER"],
+    "image_source_types": [
+      "USER_UPLOAD",
+      "ADMIN_UPLOAD",
+      "OFFICIAL_WEBSITE",
+      "SOCIAL_MEDIA",
+      "OTHER"
+    ],
+    "copyright_statuses": [
+      "PENDING",
+      "AUTHORIZED",
+      "PUBLIC_DOMAIN",
+      "LICENSED",
+      "REJECTED",
+      "UNKNOWN"
+    ],
+    "image_review_statuses": ["PENDING", "APPROVED", "REJECTED"],
+    "data_source_types": [
+      "OFFICIAL_WEBSITE",
+      "SOCIAL_MEDIA",
+      "GOVERNMENT_REGISTRY",
+      "PUBLICATION",
+      "FIELD_VISIT",
+      "COMMUNITY_SUBMISSION",
+      "BULK_IMPORT",
+      "OTHER"
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+name: Controlled Data Import
+
+# Manual, maintainer-only workflow for applying a merged/approved batch from
+# data/imports/ against the formal database. Preview is the default; execution
+# requires the exact plan_id produced by a preview against the same DB state.
+# Configure a protected environment named "data-maintenance" and add the
+# server-only secret SUPABASE_DB_URL to it before enabling writes.
+
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: 'Repository-relative import file (JSON snapshot/batch or mapped CSV)'
+        required: true
+        default: 'data/imports/template.csv'
+        type: string
+      format:
+        description: 'Input format'
+        required: true
+        default: 'csv'
+        type: choice
+        options: [csv, json]
+      data_version:
+        description: 'Optional data version label recorded in provenance'
+        required: false
+        default: ''
+        type: string
+      execute:
+        description: 'Execute the import (false = preview only)'
+        required: true
+        default: false
+        type: boolean
+      confirm_plan:
+        description: 'Plan id from a preview; required when execute=true'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: controlled-data-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    name: Preview or execute data import
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: data-maintenance
+    env:
+      NODE_VERSION: '24'
+      PNPM_VERSION: '12.18.0'
+      DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate selected file
+        env:
+          IMPORT_FILE: ${{ inputs.file }}
+        run: pnpm validate:data -- --file "$IMPORT_FILE"
+
+      - name: Run controlled import (preview by default)
+        env:
+          IMPORT_FILE: ${{ inputs.file }}
+          IMPORT_FORMAT: ${{ inputs.format }}
+          IMPORT_DATA_VERSION: ${{ inputs.data_version }}
+          IMPORT_EXECUTE: ${{ inputs.execute }}
+          IMPORT_CONFIRM: ${{ inputs.confirm_plan }}
+        run: |
+          args=(--file "$IMPORT_FILE" --format "$IMPORT_FORMAT")
+          if [ -n "$IMPORT_DATA_VERSION" ]; then
+            args+=(--data-version "$IMPORT_DATA_VERSION")
+          fi
+          if [ "$IMPORT_EXECUTE" = "true" ]; then
+            args+=(--execute --confirm "$IMPORT_CONFIRM")
+          fi
+          pnpm data:import -- "${args[@]}"

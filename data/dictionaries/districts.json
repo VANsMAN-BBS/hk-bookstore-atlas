@@ -1,0 +1,29 @@
+{
+  "dictionary": "districts",
+  "version": "1.0.0",
+  "description": "The 18 District Council districts of the Hong Kong SAR. Use code in data files; zh-HK and en names are presentation labels.",
+  "items": [
+    {
+      "code": "CENTRAL_AND_WESTERN",
+      "name_zh": "中西區",
+      "name_en": "Central and Western District"
+    },
+    { "code": "WAN_CHAI", "name_zh": "灣仔區", "name_en": "Wan Chai District" },
+    { "code": "EASTERN", "name_zh": "東區", "name_en": "Eastern District" },
+    { "code": "SOUTHERN", "name_zh": "南區", "name_en": "Southern District" },
+    { "code": "YAU_TSIM_MONG", "name_zh": "油尖旺區", "name_en": "Yau Tsim Mong District" },
+    { "code": "SHAM_SHUIPO", "name_zh": "深水埗區", "name_en": "Sham Shui Po District" },
+    { "code": "KOWLOON_CITY", "name_zh": "九龍城區", "name_en": "Kowloon City District" },
+    { "code": "WONG_TAI_SIN", "name_zh": "黃大仙區", "name_en": "Wong Tai Sin District" },
+    { "code": "KWUN_TONG", "name_zh": "觀塘區", "name_en": "Kwun Tong District" },
+    { "code": "KWAI_TSING", "name_zh": "葵青區", "name_en": "Kwai Tsing District" },
+    { "code": "TSUEN_WAN", "name_zh": "荃灣區", "name_en": "Tsuen Wan District" },
+    { "code": "TUEN_MUN", "name_zh": "屯門區", "name_en": "Tuen Mun District" },
+    { "code": "YUEN_LONG", "name_zh": "元朗區", "name_en": "Yuen Long District" },
+    { "code": "NORTH", "name_zh": "北區", "name_en": "North District" },
+    { "code": "TAI_PO", "name_zh": "大埔區", "name_en": "Tai Po District" },
+    { "code": "SHA_TIN", "name_zh": "沙田區", "name_en": "Sha Tin District" },
+    { "code": "SAI_KUNG", "name_zh": "西貢區", "name_en": "Sai Kung District" },
+    { "code": "ISLANDS", "name_zh": "離島區", "name_en": "Islands District" }
+  ]
+}

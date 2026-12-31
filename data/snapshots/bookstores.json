@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0.0",
+  "data_version": "2026.12.31.0",
+  "generated_at": "2026-12-31T00:00:00.000Z",
+  "generator": "hk-bookstore-atlas data-tools/0.1.0",
+  "content_hash": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "bookstores": []
+}

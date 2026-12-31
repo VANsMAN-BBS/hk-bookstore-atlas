@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+pnpm-lock.yaml
+supabase/.temp
+supabase/config.jsonc
+data/snapshots/*.json
+*.tsbuildinfo
