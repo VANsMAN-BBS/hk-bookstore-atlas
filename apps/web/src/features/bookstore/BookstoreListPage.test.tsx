@@ -2,6 +2,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { GITHUB_SUBMISSION_URLS } from '@hkb/shared';
 import { makeBookstoreView, makeSecondBookstoreView } from '@/test/fixtures';
 import { BookstoreListPage } from './BookstoreListPage';
 import { fetchBookstores } from '@/services/bookstores';
@@ -19,7 +20,6 @@ function renderList(entry = '/bookstores') {
       <Routes>
         <Route path="/bookstores" element={<BookstoreListPage />} />
         <Route path="/bookstores/:slug" element={<div>detail probe</div>} />
-        <Route path="/contribute" element={<div>contribute probe</div>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -30,7 +30,7 @@ beforeEach(() => {
 });
 
 describe('BookstoreListPage', () => {
-  it('loads and renders public bookstore cards with count and working links', async () => {
+  it('loads and renders public bookstore cards with count, working links and a GitHub correction link', async () => {
     mockedFetchBookstores.mockResolvedValue({
       ok: true,
       data: [makeBookstoreView(), makeSecondBookstoreView()],
@@ -48,6 +48,9 @@ describe('BookstoreListPage', () => {
       '/bookstores/second-bookshop',
     );
     expect(screen.getByText('香港中環示例街 1 號')).toBeInTheDocument();
+    const submitLink = screen.getByRole('link', { name: /透過 GitHub 提交新書店或更正建議/ });
+    expect(submitLink).toHaveAttribute('href', GITHUB_SUBMISSION_URLS.chooser);
+    expect(submitLink).toHaveAttribute('target', '_blank');
   });
 
   it('applies URL category/search/district filters and clears them', async () => {
@@ -74,10 +77,15 @@ describe('BookstoreListPage', () => {
     expect(await screen.findByText('共 2 間已收錄書店')).toBeInTheDocument();
   });
 
-  it('shows honest empty and unconfigured states', async () => {
+  it('shows honest empty and unconfigured states with GitHub submission entry points', async () => {
     mockedFetchBookstores.mockResolvedValue({ ok: true, data: [] });
     const first = renderList();
     expect(await screen.findByText('正式名錄仍然空白')).toBeInTheDocument();
+    const submitLinks = screen.getAllByRole('link', { name: /透過 GitHub 提交新書店/ });
+    const submit = submitLinks.find(
+      (link) => link.getAttribute('href') === GITHUB_SUBMISSION_URLS.newBookstore,
+    );
+    expect(submit).toHaveAttribute('target', '_blank');
     first.unmount();
 
     mockedFetchBookstores.mockResolvedValue({ ok: false, reason: 'not_configured' });

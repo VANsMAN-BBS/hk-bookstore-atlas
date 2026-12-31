@@ -45,10 +45,4 @@ export default tseslint.config(
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
     },
   },
-  {
-    files: ['apps/web/src/features/auth/AuthProvider.tsx'],
-    rules: {
-      'react-refresh/only-export-components': 'off',
-    },
-  },
 );

@@ -175,6 +175,9 @@ importers:
       '@hkb/shared':
         specifier: workspace:*
         version: link:packages/shared
+      '@hkb/submissions':
+        specifier: workspace:*
+        version: link:packages/submissions
       '@types/node':
         specifier: 24.10.1
         version: 24.10.1
@@ -334,6 +337,25 @@ importers:
 
   packages/shared:
     devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/submissions:
+    dependencies:
+      '@hkb/data-tools':
+        specifier: workspace:*
+        version: link:../data-tools
+      '@hkb/shared':
+        specifier: workspace:*
+        version: link:../shared
+      uuid:
+        specifier: 14.0.3
+        version: 14.0.3
+    devDependencies:
+      '@types/node':
+        specifier: 24.10.1
+        version: 24.10.1
       typescript:
         specifier: 5.9.3
         version: 5.9.3

@@ -1,0 +1,56 @@
+name: Publish approved submission
+
+# Creates the formal data Pull Request after a maintainer applies the
+# `review:approved` label. The workflow:
+#  - grants contents/pull-requests write only to this single job;
+#  - checks the label actor's repository permission (admin/maintain) via the API;
+#  - re-validates the current issue content before touching data;
+#  - creates/updates one deterministic submission/issue-<N> branch per revision;
+#  - never uses a shell to evaluate issue text and never needs Supabase secrets.
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-submission-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish approved submission as Pull Request
+    if: ${{ github.event.label.name == 'review:approved' && !github.event.issue.pull_request }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Checkout default branch (trusted code)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: '12.18.0'
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Publish approved submission
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm submission:publish

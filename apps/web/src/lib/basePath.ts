@@ -19,14 +19,3 @@ export function appPath(relativePath = ''): string {
   const clean = relativePath.replace(/^\/+/, '');
   return clean ? `${BASE_PATH}${clean}` : BASE_PATH;
 }
-
-/**
- * Only allow same-origin relative redirects after login/registration.
- * Rejects protocol-relative and absolute URLs (open-redirect protection).
- */
-export function safeNextPath(value: string | null | undefined, fallback = '/'): string {
-  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) {
-    return fallback;
-  }
-  return value;
-}

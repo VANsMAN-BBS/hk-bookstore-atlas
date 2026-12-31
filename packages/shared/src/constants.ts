@@ -202,3 +202,49 @@ export const CONTRIBUTION_STATUS_LABELS: Record<(typeof CONTRIBUTION_STATUSES)[n
   REJECTED: '已退回',
   NEEDS_REVISION: '需要修訂',
 };
+
+// ---------------------------------------------------------------------------
+// Stage 2: GitHub-native submission & moderation workflow
+// ---------------------------------------------------------------------------
+
+/** Public repository that hosts the authoritative JSON data and review flow. */
+export const GITHUB_REPOSITORY = 'VANsMAN-BBS/hk-bookstore-atlas' as const;
+export const GITHUB_REPOSITORY_URL = `https://github.com/${GITHUB_REPOSITORY}` as const;
+
+/** Public entry points for submitting data through GitHub Issue Forms. */
+export const GITHUB_SUBMISSION_URLS = {
+  chooser: `${GITHUB_REPOSITORY_URL}/issues/new/choose`,
+  newBookstore: `${GITHUB_REPOSITORY_URL}/issues/new?template=new-bookstore.yml`,
+  updateBookstore: `${GITHUB_REPOSITORY_URL}/issues/new?template=update-bookstore.yml`,
+  issues: `${GITHUB_REPOSITORY_URL}/issues`,
+  contributing: `${GITHUB_REPOSITORY_URL}/blob/main/CONTRIBUTING.md`,
+} as const;
+
+/** The complete Stage 2 label taxonomy (issue forms and workflows rely on it). */
+export const SUBMISSION_LABELS = {
+  submissionNew: 'submission:new',
+  submissionUpdate: 'submission:update',
+  reviewPending: 'review:pending',
+  reviewNeedsInfo: 'review:needs-info',
+  reviewApproved: 'review:approved',
+  reviewRejected: 'review:rejected',
+  validationPassed: 'validation:passed',
+  validationFailed: 'validation:failed',
+  duplicateSuspected: 'duplicate:suspected',
+  syncPending: 'sync:pending',
+} as const;
+
+export const SUBMISSION_LABEL_NAMES = [
+  SUBMISSION_LABELS.submissionNew,
+  SUBMISSION_LABELS.submissionUpdate,
+  SUBMISSION_LABELS.reviewPending,
+  SUBMISSION_LABELS.reviewNeedsInfo,
+  SUBMISSION_LABELS.reviewApproved,
+  SUBMISSION_LABELS.reviewRejected,
+  SUBMISSION_LABELS.validationPassed,
+  SUBMISSION_LABELS.validationFailed,
+  SUBMISSION_LABELS.duplicateSuspected,
+  SUBMISSION_LABELS.syncPending,
+] as const;
+
+export type SubmissionLabel = (typeof SUBMISSION_LABEL_NAMES)[number];

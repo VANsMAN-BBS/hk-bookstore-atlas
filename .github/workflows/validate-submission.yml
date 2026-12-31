@@ -1,0 +1,51 @@
+name: Validate submission
+
+# Automatic preflight for GitHub Issue Forms submissions. Issue content is
+# untrusted data: it is read from the event payload file by trusted code and is
+# never interpolated into shell commands. No Supabase/database credentials are
+# available to this workflow.
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: validate-submission-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Preflight issue form
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ !github.event.issue.pull_request }}
+    steps:
+      - name: Checkout trusted workflow code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: '12.18.0'
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The issue number/title/body are NOT passed through expressions here;
+      # the script reads the webhook payload from GITHUB_EVENT_PATH.
+      - name: Run submission preflight
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm submission:preflight

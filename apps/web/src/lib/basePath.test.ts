@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appPath, normalizeBasePath, safeNextPath } from './basePath';
+import { appPath, normalizeBasePath } from './basePath';
 import { dictionaries } from './i18n';
 
 describe('GitHub Pages base path helpers', () => {
@@ -16,19 +16,7 @@ describe('GitHub Pages base path helpers', () => {
   it('builds app paths from the Vite base (root in unit tests)', () => {
     expect(appPath('')).toBe('/');
     expect(appPath('bookstores/sample')).toBe('/bookstores/sample');
-    expect(appPath('/contribute?type=REPORT_ERROR')).toBe('/contribute?type=REPORT_ERROR');
-  });
-
-  it('only accepts same-origin relative redirect targets', () => {
-    expect(safeNextPath('/contribute')).toBe('/contribute');
-    expect(safeNextPath('/bookstores?category=SECOND_HAND')).toBe(
-      '/bookstores?category=SECOND_HAND',
-    );
-    expect(safeNextPath(null)).toBe('/');
-    expect(safeNextPath('https://evil.example/steal')).toBe('/');
-    expect(safeNextPath('//evil.example/steal')).toBe('/');
-    expect(safeNextPath('/\\evil.example')).toBe('/');
-    expect(safeNextPath('javascript:alert(1)')).toBe('/');
+    expect(appPath('/bookstores?category=ART_DESIGN')).toBe('/bookstores?category=ART_DESIGN');
   });
 });
 
@@ -43,5 +31,10 @@ describe('i18n shell dictionaries', () => {
       expect(dictionaries['zh-HK'][key].length).toBeGreaterThan(0);
       expect(dictionaries.en[key].length).toBeGreaterThan(0);
     }
+    // Stage 2 removed the account/on-site submission navigation keys.
+    expect(zhKeys).not.toEqual(
+      expect.arrayContaining(['nav.login', 'nav.register', 'nav.contribute', 'nav.logout']),
+    );
+    expect(zhKeys).toEqual(expect.arrayContaining(['nav.submit', 'common.submitOnGithub']));
   });
 });

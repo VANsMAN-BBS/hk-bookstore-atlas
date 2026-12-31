@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { appPath } from '@/lib/basePath';
+import { GITHUB_SUBMISSION_URLS } from '@hkb/shared';
 
 export function LoadingPanel({ label = '正在整理書架…' }: { label?: string }) {
   return (
@@ -71,8 +71,8 @@ export function EmptyState({
   eyebrow = '暫時空白',
   title,
   description,
-  actionLabel = '參與社區投稿',
-  actionTo = appPath('contribute'),
+  actionLabel = '透過 GitHub 提交新書店',
+  actionTo = GITHUB_SUBMISSION_URLS.newBookstore,
 }: {
   eyebrow?: string;
   title: string;
@@ -80,6 +80,7 @@ export function EmptyState({
   actionLabel?: string;
   actionTo?: string;
 }) {
+  const external = /^https?:\/\//i.test(actionTo);
   return (
     <div className="border border-dashed border-line bg-cream/70 px-6 py-12 text-center sm:px-10">
       <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-rust">{eyebrow}</p>
@@ -87,6 +88,7 @@ export function EmptyState({
       <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink-soft">{description}</p>
       <a
         href={actionTo}
+        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
         className="mt-6 inline-flex items-center border-b border-ink pb-0.5 text-sm font-medium text-ink transition-colors hover:border-rust hover:text-rust"
       >
         {actionLabel} →

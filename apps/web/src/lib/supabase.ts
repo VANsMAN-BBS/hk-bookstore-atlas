@@ -4,7 +4,10 @@ import { env, isSupabaseConfigured } from './env';
 let browserClient: SupabaseClient | null = null;
 
 /**
- * Lazily create the single browser Supabase client using the public anon key.
+ * Lazily create the single browser Supabase client using the publishable key.
+ * It is used for public data reads only. Stage 2 removed all in-app account and
+ * submission flows (data is submitted through GitHub Issue Forms instead), so
+ * the client never persists, refreshes or detects auth sessions in the browser.
  * Returns null when environment variables are absent so the UI can explain the
  * configuration gap instead of pretending to have a backend.
  */
@@ -14,10 +17,9 @@ export function getSupabaseClient(): SupabaseClient | null {
   }
   browserClient ??= createClient(env.supabaseUrl, env.supabaseAnonKey, {
     auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
-      flowType: 'pkce',
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
     },
   });
   return browserClient;

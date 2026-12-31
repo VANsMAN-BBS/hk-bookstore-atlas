@@ -110,8 +110,8 @@ describe('GitHub Actions workflows', () => {
     expect(needsList(jobs.build).sort()).toEqual(['database', 'verify']);
     expect(needsList(jobs.deploy)).toEqual(['build']);
     expect(jobs.deploy?.environment).toMatchObject({ name: 'github-pages' });
-    expect(stepsText(jobs.deploy)).toContain('actions/deploy-pages@v5');
-    expect(stepsText(jobs.build)).toContain('actions/upload-pages-artifact@v5');
+    expect(stepsText(jobs.deploy)).toContain('actions/deploy-pages@');
+    expect(stepsText(jobs.build)).toContain('actions/upload-pages-artifact@');
     expect(stepsText(jobs.build)).toContain('apps/web/dist');
     expect(stepsText(jobs.build)).toContain('pnpm verify:pages');
 
@@ -132,10 +132,13 @@ describe('GitHub Actions workflows', () => {
     expect(stepsText(jobs.build)).toContain('Require browser-safe Supabase deployment secrets');
   });
 
-  it('pins action majors that support SHA-256 repositories (checkout >= v6) across all workflows', () => {
-    // The remote repository can use the SHA-256 object format. actions/checkout
-    // only gained SHA-256 checkout support in v6.0.3, so every workflow must stay
-    // on a compatible major.
+  it('pins every third-party action to a full commit SHA with a compatible version comment', () => {
+    // 1) The remote repository uses the SHA-256 object format. actions/checkout
+    //    only gained SHA-256 checkout support in v6.0.3, so every workflow must
+    //    stay on a compatible major.
+    // 2) Stage 2 security audit: third-party actions must be pinned to a full
+    //    40-character commit SHA (with a `# vX` comment for humans) instead of a
+    //    movable tag.
     const minimums: Record<string, number> = {
       'actions/checkout': 6,
       'pnpm/action-setup': 6,
@@ -145,26 +148,48 @@ describe('GitHub Actions workflows', () => {
       'actions/deploy-pages': 5,
     };
     const seen: Record<string, Set<number>> = {};
+    const shaToMajor = new Map<string, number>();
+    const pinned =
+      /uses:\s+([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)@([0-9a-f]{40})\s+#\s*v(\d+)(?:\.\d+){0,2}\s*$/;
+    const anyUse = /^\s*(?:-\s+)?uses:\s*(\S+)/;
+    let useCount = 0;
     for (const file of readdirSync(workflowDir).filter((name) => /\.ya?ml$/.test(name))) {
-      const { workflow } = loadWorkflow(file);
-      for (const job of Object.values(workflow.jobs ?? {})) {
-        for (const step of job.steps ?? []) {
-          if (!step.uses) continue;
-          const match = /^([^@]+)@v(\d+)$/.exec(step.uses);
-          if (!match) continue;
-          const [, action, major] = match;
-          if (action === undefined || major === undefined) continue;
-          const minimum = minimums[action];
-          if (minimum === undefined) continue;
-          seen[action] ??= new Set<number>();
-          seen[action].add(Number(major));
-          expect(
-            Number(major),
-            `${file}: ${action}@v${major} must be >= v${minimum}`,
-          ).toBeGreaterThanOrEqual(minimum);
+      const raw = readFileSync(path.join(workflowDir, file), 'utf8');
+      let fileUses = 0;
+      for (const line of raw.split(/\r?\n/)) {
+        const useLine = anyUse.exec(line);
+        if (!useLine) continue;
+        fileUses += 1;
+        useCount += 1;
+        const match = pinned.exec(line.trim());
+        expect(
+          match,
+          `${file}: "${line.trim()}" must pin the action to a full SHA with a "# vX" comment`,
+        ).not.toBeNull();
+        if (!match) continue;
+        const [, action, sha, majorText] = match;
+        if (!action || !sha || !majorText) continue;
+        const major = Number(majorText);
+        const minimum = minimums[action];
+        expect(minimum, `${file}: unexpected action ${action}`).toBeDefined();
+        if (minimum === undefined) continue;
+        expect(
+          major,
+          `${file}: ${action}@${sha.slice(0, 8)} (v${major}) must be >= v${minimum}`,
+        ).toBeGreaterThanOrEqual(minimum);
+        const key = `${action}@${sha}`;
+        const previous = shaToMajor.get(key);
+        if (previous !== undefined) {
+          expect(previous, `${file}: inconsistent version comment for ${key}`).toBe(major);
         }
+        shaToMajor.set(key, major);
+        seen[action] ??= new Set<number>();
+        seen[action].add(major);
       }
+      // Every `uses:` line in workflow files is an action reference (no local composite actions in this repo).
+      expect(fileUses, `${file} should use at least one pinned action`).toBeGreaterThan(0);
     }
+    expect(useCount).toBeGreaterThan(0);
     for (const action of Object.keys(minimums)) {
       expect(seen[action], `${action} should be used by at least one workflow`).toBeDefined();
     }

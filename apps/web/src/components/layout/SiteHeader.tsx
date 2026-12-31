@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '@/features/auth/AuthProvider';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { GITHUB_SUBMISSION_URLS } from '@hkb/shared';
 import { useI18n } from '@/lib/i18n';
 
 function navClass({ isActive }: { isActive: boolean }): string {
@@ -14,25 +14,12 @@ function navClass({ isActive }: { isActive: boolean }): string {
 
 export function SiteHeader() {
   const { t } = useI18n();
-  const { user, loading, configured, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
-  const navigate = useNavigate();
 
   useEffect(() => {
     setMenuOpen(false);
   }, [location.pathname]);
-
-  const displayName =
-    (user?.user_metadata as { display_name?: string } | undefined)?.display_name ||
-    user?.email?.split('@')[0] ||
-    t('nav.account');
-
-  const handleSignOut = async () => {
-    await signOut();
-    setMenuOpen(false);
-    navigate('/');
-  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper/92 backdrop-blur-md">
@@ -65,48 +52,25 @@ export function SiteHeader() {
           <NavLink to="/bookstores" className={navClass}>
             {t('nav.directory')}
           </NavLink>
-          <NavLink to="/contribute" className={navClass}>
-            {t('nav.contribute')}
-          </NavLink>
+          <a
+            href={GITHUB_SUBMISSION_URLS.chooser}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative py-1 text-sm tracking-wide text-ink-soft transition-colors hover:text-ink"
+          >
+            {t('nav.submit')} <span aria-hidden="true">↗</span>
+          </a>
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          {loading ? (
-            <span className="text-xs text-ink-soft" aria-live="polite">
-              …
-            </span>
-          ) : user ? (
-            <>
-              <span
-                className="max-w-[150px] truncate text-sm text-ink-soft"
-                title={user.email ?? ''}
-              >
-                {displayName}
-              </span>
-              <button
-                type="button"
-                onClick={() => void handleSignOut()}
-                className="border border-line px-3.5 py-1.5 text-sm text-ink transition-colors hover:border-ink"
-              >
-                {t('nav.logout')}
-              </button>
-            </>
-          ) : (
-            <>
-              <Link
-                to="/login"
-                className="px-2 py-1.5 text-sm text-ink-soft transition-colors hover:text-ink"
-              >
-                {t('nav.login')}
-              </Link>
-              <Link
-                to="/register"
-                className="border border-ink bg-ink px-4 py-1.5 text-sm font-medium text-paper transition-colors hover:border-rust-dark hover:bg-rust-dark"
-              >
-                {t('nav.register')}
-              </Link>
-            </>
-          )}
+          <a
+            href={GITHUB_SUBMISSION_URLS.newBookstore}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="border border-ink bg-ink px-4 py-1.5 text-sm font-medium text-paper transition-colors hover:border-rust-dark hover:bg-rust-dark"
+          >
+            {t('common.submitOnGithub')}
+          </a>
         </div>
 
         <button
@@ -145,47 +109,28 @@ export function SiteHeader() {
             <NavLink to="/bookstores" className="py-2.5 font-serif text-lg text-ink">
               {t('nav.directory')}
             </NavLink>
-            <NavLink to="/contribute" className="py-2.5 font-serif text-lg text-ink">
-              {t('nav.contribute')}
-            </NavLink>
+            <a
+              href={GITHUB_SUBMISSION_URLS.chooser}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="py-2.5 font-serif text-lg text-ink"
+            >
+              {t('nav.submit')} <span aria-hidden="true">↗</span>
+            </a>
           </div>
           <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
-            {loading ? null : user ? (
-              <>
-                <p className="text-sm text-ink-soft" aria-live="polite">
-                  {t('nav.account')}：{displayName}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => void handleSignOut()}
-                  className="w-full border border-ink px-4 py-2.5 text-sm font-medium text-ink"
-                >
-                  {t('nav.logout')}
-                </button>
-              </>
-            ) : (
-              <>
-                {!configured ? (
-                  <p className="text-xs leading-relaxed text-ink-soft">
-                    帳戶功能需要設定 Supabase 環境變數。
-                  </p>
-                ) : null}
-                <div className="grid grid-cols-2 gap-3">
-                  <Link
-                    to="/login"
-                    className="border border-line px-4 py-2.5 text-center text-sm text-ink"
-                  >
-                    {t('nav.login')}
-                  </Link>
-                  <Link
-                    to="/register"
-                    className="border border-ink bg-ink px-4 py-2.5 text-center text-sm font-medium text-paper"
-                  >
-                    {t('nav.register')}
-                  </Link>
-                </div>
-              </>
-            )}
+            <a
+              href={GITHUB_SUBMISSION_URLS.newBookstore}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full border border-ink bg-ink px-4 py-2.5 text-center text-sm font-medium text-paper"
+            >
+              {t('common.submitOnGithub')}
+            </a>
+            <p className="text-xs leading-relaxed text-ink-soft">
+              不需要網站帳號；提交經 GitHub Issue Forms、自動預檢、人工審核及 Pull Request
+              合併後，才會進入正式資料。
+            </p>
           </div>
         </nav>
       ) : null}

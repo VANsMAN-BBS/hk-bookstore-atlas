@@ -1,11 +1,4 @@
-import type {
-  BookstoreStatus,
-  CategoryCode,
-  ContributionStatus,
-  ContributionType,
-  DistrictCode,
-  ImageType,
-} from '@hkb/shared';
+import type { BookstoreStatus, CategoryCode, DistrictCode, ImageType } from '@hkb/shared';
 
 export interface LocationView {
   id: string;
@@ -73,19 +66,6 @@ export interface BookstoreView {
   openingHours: OpeningHoursView[];
   images: ImageView[];
   coverImageUrl: string | null;
-}
-
-export interface ContributionView {
-  id: string;
-  type: ContributionType;
-  status: ContributionStatus;
-  targetBookstoreId: string | null;
-  targetLocationId: string | null;
-  payload: Record<string, unknown>;
-  reviewNote: string | null;
-  createdAt: string;
-  updatedAt: string;
-  reviewedAt: string | null;
 }
 
 export type LoadState<T> =

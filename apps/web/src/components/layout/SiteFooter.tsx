@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { GITHUB_REPOSITORY_URL, GITHUB_SUBMISSION_URLS } from '@hkb/shared';
 import { useI18n } from '@/lib/i18n';
 
 export function SiteFooter() {
@@ -39,14 +40,34 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
-              <Link to="/contribute" className="text-ink transition-colors hover:text-rust">
-                {t('footer.contribute')}
-              </Link>
+              <a
+                href={GITHUB_SUBMISSION_URLS.newBookstore}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-ink transition-colors hover:text-rust"
+              >
+                {t('footer.submitNew')} ↗
+              </a>
             </li>
             <li>
-              <Link to="/login" className="text-ink transition-colors hover:text-rust">
-                {t('nav.login')}
-              </Link>
+              <a
+                href={GITHUB_SUBMISSION_URLS.updateBookstore}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-ink transition-colors hover:text-rust"
+              >
+                {t('footer.submitUpdate')} ↗
+              </a>
+            </li>
+            <li>
+              <a
+                href={GITHUB_REPOSITORY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-ink transition-colors hover:text-rust"
+              >
+                {t('footer.repository')} ↗
+              </a>
             </li>
           </ul>
         </div>
@@ -56,10 +77,10 @@ export function SiteFooter() {
             Data principles
           </p>
           <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-ink-soft">
-            <li>社區提交一律審核，不直接改寫正式資料</li>
-            <li>正式資料存於 Supabase PostgreSQL</li>
-            <li>GitHub 只管理版本化快照與批次匯入</li>
-            <li>圖片須經審核及版權確認方可公開</li>
+            <li>公眾透過 GitHub Issue Forms 提交新書店與更正，不需要網站帳號</li>
+            <li>自動預檢只檢查格式；人工審核通過後才由 Pull Request 合併入正式 JSON</li>
+            <li>正式資料版本存於 GitHub；網站從 Supabase 讀取已公開的資料</li>
+            <li>未審核的圖片不會成為正式公開圖片，亦不代表已獲授權</li>
           </ul>
         </div>
       </div>

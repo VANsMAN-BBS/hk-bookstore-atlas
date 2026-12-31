@@ -1,0 +1,11 @@
+# Issue template chooser configuration.
+# Keep blank issues enabled so a config mistake can never stop people from
+# opening a normal GitHub issue (e.g. to report a bug in the workflow itself).
+blank_issues_enabled: true
+contact_links:
+  - name: 書店名錄 · HK Bookstore Atlas
+    url: https://vansman-bbs.github.io/hk-bookstore-atlas/bookstores
+    about: 瀏覽已收錄的香港實體書店。提交新書店或更正資料，請使用上方 Issue Forms。
+  - name: 投稿與審核說明 · Contributing
+    url: https://github.com/VANsMAN-BBS/hk-bookstore-atlas/blob/main/CONTRIBUTING.md
+    about: 了解如何透過 GitHub Issue Forms 提交資料、自動預檢與人工審核流程。

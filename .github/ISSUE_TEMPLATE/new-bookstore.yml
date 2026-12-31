@@ -1,0 +1,196 @@
+name: 新增書店
+description: 提交一間尚未收錄於香港書店圖譜的實體書店（公開提交，經自動預檢及人工審核）。
+title: '[新書店] '
+labels: ['submission:new', 'review:pending']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 提交一間尚未收錄的香港實體書店
+
+        感謝你協助補全香港書店圖譜。所有提交都會先經過**自動格式預檢**，再由授權維護者**人工審核**；只有審核通過的資料才會以 Pull Request 合併入正式 JSON 資料，網站其後才會同步顯示。
+
+        - 不需要 HK Bookstore Atlas 網站帳號，只需要 GitHub 帳號。
+        - 請只提交**真實存在**的書店，並盡量提供可查證的來源。
+        - 自動預檢通過**不代表**資料已核實；請如實填寫，不確定的資料不要編造。
+        - 圖片只會作為**待審核線索**，不代表已獲版權授權，也不會自動成為網站公開圖片。
+  - type: input
+    id: name_zh
+    attributes:
+      label: 書店中文名稱
+      description: 主要展示名稱；請使用書店正式中文名稱，不要只填「書店」等泛稱。
+      placeholder: 例如：田園書屋
+    validations:
+      required: true
+  - type: input
+    id: name_en
+    attributes:
+      label: 書店英文名稱
+      description: 如書店有常用英文名稱請填寫；沒有可留空。
+      placeholder: 例如：Garden Bookshop
+    validations:
+      required: false
+  - type: input
+    id: name_original
+    attributes:
+      label: 其他名稱
+      description: 別名、舊名或歷史名稱；多個名稱可用「、」分隔。
+      placeholder: 例如：田園書店（舊名）
+    validations:
+      required: false
+  - type: textarea
+    id: address
+    attributes:
+      label: 書店地址
+      description: 請提供盡可能完整的香港地址（街道、門牌、樓層／舖位）。座標會另外在下方填寫。
+      placeholder: 例如：香港中環皇后大道中 100 號 1 樓
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: district
+    attributes:
+      label: 所屬香港地區
+      description: 請選擇書店所在的香港十八區之一（與資料庫定義一致）。
+      options:
+        - 中西區（CENTRAL_AND_WESTERN）
+        - 灣仔區（WAN_CHAI）
+        - 東區（EASTERN）
+        - 南區（SOUTHERN）
+        - 油尖旺區（YAU_TSIM_MONG）
+        - 深水埗區（SHAM_SHUIPO）
+        - 九龍城區（KOWLOON_CITY）
+        - 黃大仙區（WONG_TAI_SIN）
+        - 觀塘區（KWUN_TONG）
+        - 葵青區（KWAI_TSING）
+        - 荃灣區（TSUEN_WAN）
+        - 屯門區（TUEN_MUN）
+        - 元朗區（YUEN_LONG）
+        - 北區（NORTH）
+        - 大埔區（TAI_PO）
+        - 沙田區（SHA_TIN）
+        - 西貢區（SAI_KUNG）
+        - 離島區（ISLANDS）
+    validations:
+      required: true
+  - type: checkboxes
+    id: categories
+    attributes:
+      label: 經營類別
+      description: 可選多項；請只選擇真正符合書店主要經營方向的類別（與資料庫定義一致）。
+      options:
+        - label: 綜合書店（GENERAL）
+        - label: 獨立書店（INDEPENDENT）
+        - label: 二手書店（SECOND_HAND）
+        - label: 外文書店（FOREIGN_LANGUAGE）
+        - label: 學術書店（ACADEMIC）
+        - label: 藝術設計（ART_DESIGN）
+        - label: 攝影（PHOTOGRAPHY）
+        - label: 兒童書店（CHILDREN）
+        - label: 漫畫店（COMIC）
+        - label: 宗教書店（RELIGIOUS）
+        - label: 珍稀古籍（RARE_BOOKS）
+        - label: 舊物收藏（USED_COLLECTIBLES）
+        - label: 線上線下書店（ONLINE_WITH_PHYSICAL_STORE）
+    validations:
+      required: true
+  - type: input
+    id: coordinates
+    attributes:
+      label: 位置座標（緯度, 經度）
+      description: 必填，供地圖標記使用。請在 Google Maps 開啟書店位置，右鍵點擊地圖並複製座標，格式為「緯度, 經度」（香港約為 22.28, 114.15）。請勿使用虛構或大概的座標。
+      placeholder: 例如：22.2819, 114.1582
+    validations:
+      required: true
+  - type: input
+    id: official_website
+    attributes:
+      label: 官方網站
+      description: 書店官方網站完整網址（必須以 http:// 或 https:// 開頭）。
+      placeholder: 例如：https://bookshop.example.com
+    validations:
+      required: false
+  - type: textarea
+    id: social_links
+    attributes:
+      label: Instagram / Facebook
+      description: 書店官方 Instagram 或 Facebook 完整連結；可逐行貼上多個網址。
+      placeholder: 例如：https://www.instagram.com/example.bookshop
+      render: text
+    validations:
+      required: false
+  - type: input
+    id: contact_phone
+    attributes:
+      label: 聯絡電話
+      description: 可公開的書店電話（只接受數字、空格、+、-、括號，6–15 位數字）。
+      placeholder: 例如：+852 2123 4567
+    validations:
+      required: false
+  - type: textarea
+    id: opening_hours
+    attributes:
+      label: 營業時間
+      description: |
+        可留空；如不確定請直接填「未知」，不要編造。可填寫的格式（每行一項，或用分號分隔）：
+        - 星期一至五 10:00-19:00
+        - 星期六 10:00-18:00；星期日休息
+        - 每日 11:00-21:00
+        - 每日 24小時
+        - 星期五 22:00-02:00（跨午夜）
+        請使用 24 小時制 HH:MM；公眾假期等特別安排可寫在補充說明，只會保留作備註。
+      placeholder: 星期一至五 10:00-19:00；星期六 10:00-18:00；星期日休息
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: description
+    attributes:
+      label: 書店介紹
+      description: 簡要介紹書店特色、選書方向或空間氣氛（最多 2000 字元）。
+      placeholder: 例如：專營人文社科與本地出版的小型獨立書店。
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: images
+    attributes:
+      label: 圖片附件
+      description: |
+        可留空。可將圖片拖放上載到本欄（GitHub 會插入臨時附件連結），或貼上圖片網址。
+        請注意：圖片只屬**待審核線索**，不代表已獲授權或版權許可，也不會自動成為網站公開圖片；GitHub 附件連結可能失效，不是永久圖片網址。
+      placeholder: 可直接拖放圖片到此欄，或貼上 https:// 開頭的圖片連結。
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: sources
+    attributes:
+      label: 信息來源
+      description: 必填。請提供至少一項可查證的依據（例如官方網站、社交媒體帖文、新聞報導、政府或機構登記資料）；請盡量附上網址或具體說明。
+      placeholder: 例如：書店官方網站「關於我們」頁面 https://...；或 2026-12-30 實地到訪觀察。
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: verification
+    attributes:
+      label: 信息核實方式
+      description: 必填，可選多項；請誠實選擇你用作核對資料的方式，維護者會再作人工核實。
+      options:
+        - label: 官方網站或官方頁面
+        - label: 官方社交媒體帳號
+        - label: 政府或機構登記資料
+        - label: 公開出版物或新聞報導
+        - label: 實地到訪
+        - label: 其他（請於補充說明註明）
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 補充說明
+      description: 其他有助審核的資訊（例如公眾假期營業安排、與其他書店的關係、搬遷歷史等）。
+      render: text
+    validations:
+      required: false

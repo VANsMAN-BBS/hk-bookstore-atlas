@@ -18,17 +18,6 @@ const BookstoreDetailPage = lazy(() =>
     default: module.BookstoreDetailPage,
   })),
 );
-const LoginPage = lazy(() =>
-  import('@/features/auth/LoginPage').then((module) => ({ default: module.LoginPage })),
-);
-const RegisterPage = lazy(() =>
-  import('@/features/auth/RegisterPage').then((module) => ({ default: module.RegisterPage })),
-);
-const ContributionPage = lazy(() =>
-  import('@/features/contribution/ContributionPage').then((module) => ({
-    default: module.ContributionPage,
-  })),
-);
 const NotFoundPage = lazy(() =>
   import('@/pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })),
 );
@@ -49,9 +38,8 @@ export function AppRoutes() {
           <Route index element={<HomePage />} />
           <Route path="bookstores" element={<BookstoreListPage />} />
           <Route path="bookstores/:slug" element={<BookstoreDetailPage />} />
-          <Route path="login" element={<LoginPage />} />
-          <Route path="register" element={<RegisterPage />} />
-          <Route path="contribute" element={<ContributionPage />} />
+          {/* Stage 2: account registration/login and on-site submissions were removed.
+              Data is submitted through GitHub Issue Forms; any other path shows the 404 page. */}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

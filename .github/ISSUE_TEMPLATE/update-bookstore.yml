@@ -1,0 +1,129 @@
+name: 更新書店資料
+description: 更正或補充一間已收錄書店的資料（公開提交，經自動預檢及人工審核）。
+title: '[更新書店] '
+labels: ['submission:update', 'review:pending']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 更正或補充已收錄書店的資料
+
+        請先確認書店已在[書店名錄](https://vansman-bbs.github.io/hk-bookstore-atlas/bookstores)收錄。所有更新都會先經**自動格式預檢**，再由授權維護者**人工審核**；只有審核通過的變更才會以 Pull Request 合併入正式 JSON 資料。
+
+        - 請以結構化格式填寫「建議修改後的內容」：每行一項「欄位: 新值」。
+        - 只會修改你明確列出的欄位；未列出的欄位、現有圖片及來源記錄都會保留。
+        - 門店關閉只會更新營業狀態及備註，**不會刪除**門店或歷史記錄。
+        - 圖片只屬**待審核線索**，不會自動成為正式公開圖片，亦不代表已獲授權。
+  - type: input
+    id: bookstore_name
+    attributes:
+      label: 書店名稱
+      description: 書店在網站顯示的名稱（作核對用途）。
+      placeholder: 例如：田園書屋
+    validations:
+      required: true
+  - type: input
+    id: bookstore_ref
+    attributes:
+      label: 書店詳情頁連結或 Bookstore ID
+      description: 貼上網站詳情頁連結（.../bookstores/<slug>）、slug 或書店 UUID 其中之一。
+      placeholder: 例如：https://vansman-bbs.github.io/hk-bookstore-atlas/bookstores/sample-bookshop
+    validations:
+      required: true
+  - type: checkboxes
+    id: change_types
+    attributes:
+      label: 修改類型
+      description: 可選多項；請選擇最符合本次提交的類型。
+      options:
+        - label: 基礎信息修正
+        - label: 地址變更
+        - label: 營業時間變更
+        - label: 經營類別變更
+        - label: 門店搬遷
+        - label: 新增門店
+        - label: 門店關閉
+        - label: 圖片更新
+        - label: 書店介紹更新
+        - label: 其他
+    validations:
+      required: true
+  - type: checkboxes
+    id: modified_fields
+    attributes:
+      label: 需要修改的欄位
+      description: 可選多項；你列出的每個欄位都必須在此勾選對應組別，否則預檢會失敗。
+      options:
+        - label: 名稱（name_zh / name_en / name_original）
+        - label: 書店介紹（description）
+        - label: 營運者（operator_name）
+        - label: 官方網站（official_website）
+        - label: 聯絡電話（contact_phone）
+        - label: 營業狀態（status）
+        - label: 地址／門店資料（district / branch_name / address_zh / address_en / coordinates / new_*）
+        - label: 營業時間（opening_hours）
+        - label: 經營類別（categories）
+        - label: 書店圖片（僅登記待審核資料，不改正式 images）
+    validations:
+      required: true
+  - type: textarea
+    id: current_info
+    attributes:
+      label: 當前信息
+      description: 書店目前顯示的資料（有助維護者核對；不會直接寫入正式資料）。
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: proposed_changes
+    attributes:
+      label: 建議修改後的內容
+      description: |
+        每行一項，格式「欄位: 新值」。只支援以下欄位（未列出代表不修改）：
+        - 名稱與介紹：name_zh、name_en、name_original、description、operator_name（可用 null 清除 name_en / name_original / description / operator_name）
+        - 聯絡與狀態：official_website、contact_phone（可用 null 清除）、status（OPEN / TEMPORARILY_CLOSED / MOVED / PERMANENTLY_CLOSED / UNKNOWN）
+        - 主要門店：district、branch_name、address_zh、address_en、coordinates（格式「緯度, 經度」）
+        - 新增門店：new_district、new_coordinates、new_address_zh、new_address_en、new_branch_name（需同時勾選「新增門店」）
+        - 營業時間：opening_hours（格式同新增書店表單，例如「星期一至五 10:00-19:00；星期日休息」；只適用於單一門店書店）
+        - 經營類別：categories（以逗號分隔，例如 GENERAL, INDEPENDENT）
+        如只更新圖片，本欄可留空。
+      placeholder: |
+        contact_phone: +852 2123 4567
+        official_website: https://bookshop.example.com
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: reason
+    attributes:
+      label: 修改原因
+      description: 必填。請簡述為何需要修改（例如搬遷、電話更新、營業時間調整）。
+      placeholder: 例如：書店已於 2026 年 12 月搬遷至新地址。
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: 信息來源
+      description: 必填。請提供至少一項可查證的依據（網址或具體說明），維護者會人工核對。
+      placeholder: 例如：書店官方 Instagram 搬遷公告 https://...
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: images
+    attributes:
+      label: 圖片附件
+      description: 可留空。可拖放圖片上載（GitHub 會插入臨時附件連結）或貼上圖片網址；只屬待審核線索，不會成為正式公開圖片，亦不代表已獲授權。
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: notes
+    attributes:
+      label: 補充說明
+      description: 其他有助審核的資訊。
+      render: text
+    validations:
+      required: false

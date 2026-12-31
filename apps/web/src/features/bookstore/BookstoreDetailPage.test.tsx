@@ -1,8 +1,10 @@
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { GITHUB_REPOSITORY_URL } from '@hkb/shared';
 import { makeBookstoreView } from '@/test/fixtures';
 import { BookstoreDetailPage } from './BookstoreDetailPage';
+import { githubUpdateUrl } from './githubUpdate';
 import { fetchBookstoreBySlug } from '@/services/bookstores';
 
 vi.mock('@/services/bookstores', () => ({
@@ -18,7 +20,6 @@ function renderDetail() {
       <Routes>
         <Route path="/bookstores/:slug" element={<BookstoreDetailPage />} />
         <Route path="/bookstores" element={<div>directory probe</div>} />
-        <Route path="/contribute" element={<div>contribute probe</div>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -29,7 +30,7 @@ beforeEach(() => {
 });
 
 describe('BookstoreDetailPage', () => {
-  it('loads a bookstore skeleton with locations, formatted hours, categories and community report link', async () => {
+  it('loads a bookstore skeleton with locations, formatted hours, categories and a GitHub correction link', async () => {
     const bookstore = makeBookstoreView();
     mockedFetch.mockResolvedValue({ ok: true, data: bookstore });
     renderDetail();
@@ -65,15 +66,35 @@ describe('BookstoreDetailPage', () => {
     expect(mapLink).toHaveAttribute('target', '_blank');
     expect(mapLink).toHaveAttribute('rel', 'noopener noreferrer');
 
-    const reportLink = screen.getByRole('link', { name: /回報資料錯誤/ });
-    expect(reportLink).toHaveAttribute(
-      'href',
-      `/contribute?type=REPORT_ERROR&bookstore=${bookstore.id}`,
-    );
+    // Corrections are submitted through the GitHub Issue Form, never an in-app account form.
+    const correctionLink = screen.getByRole('link', { name: /透過 GitHub 提交更正/ });
+    expect(correctionLink).toHaveAttribute('target', '_blank');
+    expect(correctionLink).toHaveAttribute('rel', 'noopener noreferrer');
+    const href = correctionLink.getAttribute('href') ?? '';
+    expect(
+      href.startsWith(`${GITHUB_REPOSITORY_URL}/issues/new?template=update-bookstore.yml`),
+    ).toBe(true);
+    expect(href).toContain('bookstore_ref=sample-bookshop');
+    expect(href).toContain('bookstore_name=');
+    expect(screen.queryByRole('link', { name: /回報資料錯誤/ })).not.toBeInTheDocument();
+    const allHrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href') ?? '');
+    expect(allHrefs.some((item) => /\/(login|register|contribute)\b/.test(item))).toBe(false);
+
     expect(screen.getByRole('link', { name: /返回書店名錄/ })).toHaveAttribute(
       'href',
       '/bookstores',
     );
+  });
+
+  it('builds a prefilled GitHub update-form URL with encoded parameters', () => {
+    const url = new URL(
+      githubUpdateUrl({ displayName: '示例書店 & Cafe', slug: 'sample-bookshop' }),
+    );
+    expect(url.origin).toBe('https://github.com');
+    expect(url.searchParams.get('template')).toBe('update-bookstore.yml');
+    expect(url.searchParams.get('title')).toBe('[更新書店] 示例書店 & Cafe');
+    expect(url.searchParams.get('bookstore_name')).toBe('示例書店 & Cafe');
+    expect(url.searchParams.get('bookstore_ref')).toBe('sample-bookshop');
   });
 
   it('shows a clear not-found state for an unknown slug', async () => {

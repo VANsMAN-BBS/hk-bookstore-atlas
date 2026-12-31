@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { CATEGORIES, DISTRICTS } from '@hkb/shared';
+import { useSearchParams } from 'react-router-dom';
+import { CATEGORIES, DISTRICTS, GITHUB_SUBMISSION_URLS } from '@hkb/shared';
 import { BookstoreCard } from '@/components/BookstoreCard';
 import {
   ConfigNotice,
@@ -143,8 +143,8 @@ export function BookstoreListPage() {
               <EmptyState
                 eyebrow="名錄起點"
                 title="正式名錄仍然空白"
-                description="目前資料庫尚未有已審核的書店。若你認識值得記錄的香港實體書店，歡迎註冊並提交第一筆資料，經審核後便會出現在這裡。"
-                actionLabel="提交新書店"
+                description="目前正式資料庫尚未有已審核的書店。若你認識值得記錄的香港實體書店，歡迎透過 GitHub Issue Form 提交第一筆資料；經自動預檢、人工審核及 Pull Request 合併並同步後，便會出現在這裡。"
+                actionLabel="透過 GitHub 提交新書店"
               />
             ) : filtered.length === 0 ? (
               <div className="border border-dashed border-line bg-cream px-6 py-12 text-center">
@@ -173,12 +173,14 @@ export function BookstoreListPage() {
 
       <div className="mt-12 border-t border-line pt-6 text-sm text-ink-soft">
         找不到你要的書店？{' '}
-        <Link
-          to="/contribute"
+        <a
+          href={GITHUB_SUBMISSION_URLS.chooser}
+          target="_blank"
+          rel="noopener noreferrer"
           className="border-b border-rust font-medium text-rust-dark hover:text-ink"
         >
-          提交新書店或更正建議
-        </Link>
+          透過 GitHub 提交新書店或更正建議 <span aria-hidden="true">↗</span>
+        </a>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import { MemoryRouter } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { GITHUB_SUBMISSION_URLS } from '@hkb/shared';
 import { makeBookstoreView, makeSecondBookstoreView } from '@/test/fixtures';
 import { HomePage } from './HomePage';
 import { fetchBookstores } from '@/services/bookstores';
@@ -46,6 +47,17 @@ describe('HomePage', () => {
       'href',
       '/bookstores',
     );
+
+    // Community submission happens on GitHub, not through an in-app account.
+    const githubLinks = screen.getAllByRole('link', { name: /透過 GitHub 提交書店/ });
+    expect(
+      githubLinks.some((link) => link.getAttribute('href') === GITHUB_SUBMISSION_URLS.chooser),
+    ).toBe(true);
+    expect(
+      githubLinks.some((link) => link.getAttribute('href') === GITHUB_SUBMISSION_URLS.newBookstore),
+    ).toBe(true);
+    const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href') ?? '');
+    expect(hrefs.some((href) => /\/(login|register|contribute)\b/.test(href))).toBe(false);
   });
 
   it('shows real public bookstores in the map/list panel and category links once loaded', async () => {
@@ -70,7 +82,24 @@ describe('HomePage', () => {
       '/bookstores?category=INDEPENDENT',
     );
     expect(screen.getByText('如何運作 · How it works')).toBeInTheDocument();
-    expect(screen.getByText('社區提交')).toBeInTheDocument();
+    expect(screen.getByText('GitHub 提交')).toBeInTheDocument();
+    expect(screen.getByText('自動預檢與人工審核')).toBeInTheDocument();
+    expect(screen.getByText('PR 合併與版本化')).toBeInTheDocument();
+  });
+
+  it('points the empty live catalogue at the GitHub new-bookstore Issue Form', async () => {
+    mockedFetchBookstores.mockResolvedValue({ ok: true, data: [] });
+    renderHome();
+
+    expect(await screen.findByText('正式資料庫尚未收錄書店')).toBeInTheDocument();
+    const link = screen.getByRole('link', { name: /透過 GitHub 提交第一間書店/ });
+    expect(link).toHaveAttribute('href', GITHUB_SUBMISSION_URLS.newBookstore);
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    const ctaLinks = screen.getAllByRole('link', { name: /透過 GitHub 提交書店資料/ });
+    expect(
+      ctaLinks.some((item) => item.getAttribute('href') === GITHUB_SUBMISSION_URLS.newBookstore),
+    ).toBe(true);
   });
 
   it('shows an error with retry when the data request fails', async () => {

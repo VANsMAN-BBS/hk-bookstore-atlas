@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CATEGORIES, DISTRICT_LABELS, DISTRICTS } from '@hkb/shared';
+import { CATEGORIES, DISTRICT_LABELS, DISTRICTS, GITHUB_SUBMISSION_URLS } from '@hkb/shared';
 import { ConfigNotice, EmptyState, ErrorNotice, LoadingPanel } from '@/components/ui/Feedback';
 import { useBookstoreList } from '@/features/bookstore/useBookstores';
 import { AtlasMap } from '@/features/map/AtlasMap';
@@ -7,18 +7,18 @@ import { AtlasMap } from '@/features/map/AtlasMap';
 const WORKFLOW_STEPS = [
   {
     number: '01',
-    title: '社區提交',
-    body: '註冊成員提交新書店、位置更新、資料修正或照片。原始投稿內容會完整保留，不會直接改寫正式資料。',
+    title: 'GitHub 提交',
+    body: '公眾透過 GitHub Issue Forms 填寫新書店或更正資料，不需要網站帳號；原始提交完整保留在 Issue 中，並由 GitHub 保存紀錄。',
   },
   {
     number: '02',
-    title: '編輯審核',
-    body: '審核人員在資料庫事務中核對來源、座標、行政區及版權狀態；通過後才寫入正式書店表並留下審計記錄。',
+    title: '自動預檢與人工審核',
+    body: 'GitHub Actions 先檢查格式、必填欄位、受控字典及重複候選；維護者再人工核對來源，通過後加上 review:approved 才會產生 Pull Request。',
   },
   {
     number: '03',
-    title: '公開發佈',
-    body: '已審核資料經 Supabase 對外提供，並可匯出為版本化 JSON 快照，交由 GitHub Pull Request 保存與追蹤。',
+    title: 'PR 合併與版本化',
+    body: '只有經人工審核的 Pull Request 才會合併入 main 的正式 JSON 資料；未審核內容不會進入正式資料或網站，Supabase 同步屬後續階段。',
   },
 ];
 
@@ -58,12 +58,14 @@ export function HomePage() {
                 瀏覽書店名錄
                 <span aria-hidden="true">→</span>
               </Link>
-              <Link
-                to="/contribute"
+              <a
+                href={GITHUB_SUBMISSION_URLS.chooser}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 border border-ink px-6 py-3 text-sm font-medium tracking-wide text-ink transition-colors hover:border-rust hover:text-rust"
               >
-                參與社區投稿
-              </Link>
+                透過 GitHub 提交書店 <span aria-hidden="true">↗</span>
+              </a>
             </div>
             <p className="mt-7 text-xs tracking-[0.12em] text-ink-soft">
               香港十八區 · 社區協作 · 審核後發佈 · 資料可追溯
@@ -141,14 +143,18 @@ export function HomePage() {
               <div className="border border-line bg-cream p-5 text-sm leading-relaxed text-ink-soft">
                 <p className="font-serif text-lg font-semibold text-ink">正式資料庫尚未收錄書店</p>
                 <p className="mt-2">
-                  這不是錯誤，而是真實的起始狀態。第一間書店可以由社區提交，經審核後出現在這裏。
+                  這不是錯誤，而是真實的起始狀態。第一間書店可以透過 GitHub Issue Form
+                  提交，經自動預檢與維護者審核，並在 Pull Request 合併、同步至 Supabase
+                  後出現在這裏。
                 </p>
-                <Link
-                  to="/contribute"
+                <a
+                  href={GITHUB_SUBMISSION_URLS.newBookstore}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="mt-4 inline-flex border-b border-rust pb-0.5 text-sm font-medium text-rust-dark hover:text-ink"
                 >
-                  提交第一間書店 →
-                </Link>
+                  透過 GitHub 提交第一間書店 →
+                </a>
               </div>
             ) : null}
             {state.status === 'ready' && state.data.length > 0 ? (
@@ -261,8 +267,8 @@ export function HomePage() {
         <EmptyState
           eyebrow="一起補上一格"
           title="名錄仍在長大，下一間書店由你引路"
-          description="如果你熟悉的書店尚未出現，或資料已經改變，歡迎註冊帳戶提交新書店、更正位置或補充門店照片。所有投稿都會保留審核記錄。"
-          actionLabel="了解社區投稿"
+          description="如果你熟悉的書店尚未出現，或資料已經改變，歡迎透過 GitHub Issue Form 提交新書店或更正建議。每個提交都會經自動預檢、維護者人工審核，並以 Pull Request 保存版本記錄；不需要網站帳號。"
+          actionLabel="透過 GitHub 提交書店資料"
         />
       </section>
     </>

@@ -5,6 +5,7 @@ import { StatusPill } from '@/components/ui/StatusPill';
 import { env, isGoogleMapsConfigured } from '@/lib/env';
 import { formatDate, googleMapsEmbedUrl, googleMapsSearchUrl, hostnameOf } from '@/lib/format';
 import type { BookstoreView, ImageView, LocationView } from '@/types/views';
+import { githubUpdateUrl } from './githubUpdate';
 import { formatHoursRange, formatHoursSelector, formatHoursValidity } from './presentation';
 import { useBookstore } from './useBookstores';
 
@@ -197,7 +198,7 @@ function DetailContent({ bookstore }: { bookstore: BookstoreView }) {
 
           <p className="mt-6 max-w-2xl text-base leading-[1.9] text-ink-soft">
             {bookstore.description ||
-              '這間書店尚未提供簡介。若你熟悉它的故事，歡迎透過社區投稿補充，經審核後會在這裏出現。'}
+              '這間書店尚未提供簡介。若你熟悉它的故事，歡迎透過 GitHub 提交更正或補充，經審核後會在這裏出現。'}
           </p>
 
           <dl className="mt-8 grid gap-x-8 gap-y-4 border-t border-line pt-6 text-sm sm:grid-cols-2">
@@ -267,7 +268,8 @@ function DetailContent({ bookstore }: { bookstore: BookstoreView }) {
                 書
               </p>
               <p className="max-w-xs text-sm leading-relaxed text-ink-soft">
-                此書店尚未有經審核的公開照片。社區上載的照片須先通過審核及版權確認，才會在公開頁面顯示。
+                此書店尚未有經審核的公開照片。透過 Issue
+                提交的照片只屬待審核線索，須先通過內容及版權審核，才會在公開頁面顯示。
               </p>
             </div>
           )}
@@ -375,11 +377,11 @@ function DetailContent({ bookstore }: { bookstore: BookstoreView }) {
               </ul>
             ) : (
               <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-                尚未提供營業時間。前往前建議先向書店查詢，或透過社區投稿補充。
+                尚未提供營業時間。前往前建議先向書店查詢，或透過 GitHub 提交更正。
               </p>
             )}
             <p className="mt-5 border-t border-line pt-4 text-xs leading-relaxed text-ink-soft">
-              特別日期安排以當日公告為準；如資料有誤，歡迎回報更正。
+              特別日期安排以當日公告為準；如資料有誤，歡迎透過 GitHub 提交更正。
             </p>
           </section>
 
@@ -389,22 +391,29 @@ function DetailContent({ bookstore }: { bookstore: BookstoreView }) {
             </p>
             <h2 className="mt-2 font-serif text-2xl font-semibold">發現資料有誤？</h2>
             <p className="mt-3 text-sm leading-relaxed text-paper/75">
-              營業時間變了、地址搬了，或照片需要更新？你的回報會由社區審核人員核對，不會直接改寫正式資料。
+              營業時間變了、地址搬了，或資料需要更正？請透過 GitHub Issue Form
+              提交更新；維護者會人工核對來源，通過後才以 Pull Request 更新正式資料，不會直接改寫。
             </p>
-            <Link
-              to={`/contribute?type=REPORT_ERROR&bookstore=${bookstore.id}`}
+            <a
+              href={githubUpdateUrl(bookstore)}
+              target="_blank"
+              rel="noopener noreferrer"
               className="mt-5 inline-flex items-center gap-2 border border-paper/35 px-4 py-2.5 text-sm font-medium text-paper transition-colors hover:border-paper hover:bg-paper hover:text-ink"
             >
-              回報資料錯誤 <span aria-hidden="true">→</span>
-            </Link>
+              透過 GitHub 提交更正 <span aria-hidden="true">↗</span>
+            </a>
+            <p className="mt-3 text-xs leading-relaxed text-paper/55">
+              不需要網站帳號；提交前請準備可查證的來源。
+            </p>
           </section>
 
           <section className="border border-line bg-cream p-5 text-xs leading-relaxed text-ink-soft sm:p-6">
             <p className="font-serif text-base font-semibold text-ink">關於公開照片</p>
             <p className="mt-2">
-              只有同時通過內容審核與版權確認的照片，才會出現在此頁。公開圖片檔案上限為{' '}
+              只有同時通過內容審核與版權確認的照片，才會出現在此頁。透過 Issue
+              提交的圖片只屬待審核線索，不會自動公開，也不代表已獲授權。公開圖片檔案上限為{' '}
               {Math.round(IMAGE_LIMITS.maxBytes / (1024 * 1024))} MB，格式為 JPEG、PNG、WebP 或
-              AVIF；任何未審核圖片均存放於私有 Bucket。
+              AVIF；圖片審核及上載流程將於後續階段提供。
             </p>
           </section>
         </aside>
