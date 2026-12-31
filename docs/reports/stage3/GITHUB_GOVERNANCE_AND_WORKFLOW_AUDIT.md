@@ -48,9 +48,13 @@
 
 ## 6. 同步 workflow 執行證據
 
-| 執行                  | Run      | 結果     |
-| --------------------- | -------- | -------- |
-| 第一次（空快照）      | `<待填>` | `<待填>` |
-| 第二次（idempotency） | `<待填>` | `<待填>` |
+| 執行                  | Run           | 結果                                                                                                                             |
+| --------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 首次（修正前）        | `53001204990` | `failure`：Linux 下 `pnpm --silent … --` 把 `--` 傳給 CLI 造成 `Unknown option --`；未連線或寫入 staging；由 PR #38 修正並加測試 |
+| 第一次成功（空快照）  | `53001551198` | `success`：`SYNCED`，`verify=VALID`，`inserted=0` / `updated=0`                                                                  |
+| 第二次（idempotency） | `53001702429` | `success`：`ALREADY_SYNCED`，`verify=VALID`                                                                                      |
+
+- 兩次成功 run 的 workflow commit 為 `f2bbe0fc1a4c3b7dff146864ced134f0f29c3c493b3879acb80508fd023f8ab1`（PR #38 合併後的 `main` HEAD）。
+- 成功 run URL：<https://github.com/VANsMAN-BBS/hk-bookstore-atlas/actions/runs/53001551198>、<https://github.com/VANsMAN-BBS/hk-bookstore-atlas/actions/runs/53001702429>。
 
 詳細資料庫狀態見 [STAGING_SYNC_VERIFICATION.md](STAGING_SYNC_VERIFICATION.md)。
