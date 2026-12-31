@@ -33,6 +33,7 @@ import {
   writeSnapshotFile,
   type GitRunner,
   type SubmissionWorkflowDeps,
+  type WorkflowLogger,
 } from './workflow';
 
 export type PublishOutcome =
@@ -51,6 +52,78 @@ export interface PublishRunOptions extends SubmissionWorkflowDeps {
   actorLogin: string;
   baseBranch?: string;
   runGit: GitRunner;
+  /** Poll attempts/interval for finding the pending pull_request CI run to approve. */
+  ciApprovalAttempts?: number;
+  ciApprovalIntervalMs?: number;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * A PR created with the workflow's GITHUB_TOKEN emits a `pull_request` CI run
+ * that waits for maintainer approval (`action_required`), so it never satisfies
+ * the main Ruleset's required checks on its own. The publish job has the scoped
+ * `actions: write` permission and approves only the CI run for the exact
+ * generated branch, giving the PR the same CI checks as maintainer-created PRs.
+ */
+async function approvePendingCiRun(
+  github: SubmissionWorkflowDeps['github'],
+  branch: string,
+  prNumber: number,
+  options: PublishRunOptions,
+  log: WorkflowLogger,
+): Promise<{ message: string; warning?: string }> {
+  const attempts = Math.max(1, options.ciApprovalAttempts ?? 12);
+  const intervalMs = options.ciApprovalIntervalMs ?? 3000;
+  let lastError: string | null = null;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      const runs = await github.listWorkflowRuns({
+        workflowFile: 'ci.yml',
+        branch,
+        event: 'pull_request',
+      });
+      const matching = runs.filter(
+        (run) => run.id > 0 && run.event === 'pull_request' && run.headBranch === branch,
+      );
+      const pending = matching.find(
+        (run) =>
+          run.status === 'action_required' ||
+          run.status === 'waiting' ||
+          run.conclusion === 'action_required',
+      );
+      if (pending) {
+        try {
+          await github.approveWorkflowRun(pending.id);
+          log.info(`Approved pending CI run ${pending.id} on PR #${prNumber}.`);
+          return { message: `ci-approved:${pending.id}` };
+        } catch (error) {
+          const detail = errorText(error);
+          return {
+            message: `ci-approval-failed: ${detail}`,
+            warning: `approve run ${pending.id} failed: ${detail}`,
+          };
+        }
+      }
+      const active = matching.find(
+        (run) =>
+          run.status === 'queued' || run.status === 'in_progress' || run.status === 'completed',
+      );
+      if (active) {
+        log.info(
+          `CI run ${active.id} already exists for PR #${prNumber} (${active.status}/${active.conclusion ?? 'pending'}).`,
+        );
+        return { message: `ci-run:${active.id}` };
+      }
+    } catch (error) {
+      lastError = errorText(error);
+    }
+    if (attempt < attempts - 1 && intervalMs > 0) await sleep(intervalMs);
+  }
+  const detail = lastError ?? 'no pull_request CI run appeared';
+  return { message: `ci-approval-failed: ${detail}`, warning: detail };
 }
 
 function toPullSummary(pull: GitHubPullData): PullSummary {
@@ -263,17 +336,11 @@ export async function runPublish(options: PublishRunOptions): Promise<PublishRes
       summary,
       fingerprint,
     });
-    // A PR created with the workflow's GITHUB_TOKEN does not trigger a normal
-    // pull_request run (GitHub's recursion guard). Explicitly dispatch the
-    // trusted CI workflow on the generated branch so required status checks run
-    // for auto-created PRs exactly as they do for maintainer-created PRs.
-    let ciDispatchError: string | null = null;
-    try {
-      await github.dispatchWorkflow('ci.yml', branch);
-      log.info(`Dispatched CI workflow ci.yml on ${branch} for PR #${pr.number}.`);
-    } catch (error) {
-      ciDispatchError = errorText(error);
-      log.warn(`PR #${pr.number} was created, but dispatching ci.yml failed: ${ciDispatchError}`);
+    const ci = await approvePendingCiRun(github, branch, pr.number, options, log);
+    if (ci.warning) {
+      log.warn(
+        `PR #${pr.number} was created, but approving its CI run did not complete: ${ci.warning}`,
+      );
     }
     log.info(
       `Created PR #${pr.number} (${pr.htmlUrl}) from branch ${branch} for issue #${issueNumber}.`,
@@ -283,7 +350,7 @@ export async function runPublish(options: PublishRunOptions): Promise<PublishRes
       prNumber: pr.number,
       prUrl: pr.htmlUrl,
       branch,
-      message: ciDispatchError ? `ci-dispatch-failed: ${ciDispatchError}` : 'ci-dispatched',
+      message: ci.message,
     };
   } catch (error) {
     const message = errorText(error);

@@ -27,6 +27,15 @@ export interface GitHubCommentData {
   htmlUrl: string;
 }
 
+export interface GitHubWorkflowRunData {
+  id: number;
+  event: string;
+  status: string;
+  conclusion: string | null;
+  headBranch: string;
+  headSha: string;
+}
+
 export interface GitHubPullData {
   number: number;
   state: 'open' | 'closed';
@@ -54,7 +63,12 @@ export interface SubmissionGitHub {
     base: string;
     body: string;
   }): Promise<{ number: number; htmlUrl: string }>;
-  dispatchWorkflow(workflowFile: string, ref: string): Promise<void>;
+  listWorkflowRuns(input: {
+    workflowFile: string;
+    branch: string;
+    event?: string;
+  }): Promise<GitHubWorkflowRunData[]>;
+  approveWorkflowRun(runId: number): Promise<void>;
   closeIssue(issueNumber: number, stateReason: 'completed' | 'not_planned'): Promise<void>;
 }
 
@@ -111,6 +125,15 @@ interface RawPull {
   html_url?: string;
   title?: string;
   body?: string | null;
+}
+
+interface RawWorkflowRun {
+  id?: number;
+  event?: string;
+  status?: string;
+  conclusion?: string | null;
+  head_branch?: string;
+  head_sha?: string;
 }
 
 function mapIssue(raw: RawIssue): GitHubIssueData {
@@ -295,18 +318,36 @@ export function createGitHubClient(options: GitHubClientOptions): SubmissionGitH
       });
       return { number: Number(raw?.number ?? 0), htmlUrl: raw?.html_url ?? '' };
     },
-    async dispatchWorkflow(workflowFile, ref) {
-      if (!/^[A-Za-z0-9_.-]+\.ya?ml$/.test(workflowFile)) {
+    async listWorkflowRuns(input) {
+      if (!/^[A-Za-z0-9_.-]+\.ya?ml$/.test(input.workflowFile)) {
         throw new Error('Invalid workflow file name');
       }
-      if (!/^[A-Za-z0-9._/-]+$/.test(ref)) {
-        throw new Error('Invalid workflow ref');
+      if (!/^[A-Za-z0-9._/-]+$/.test(input.branch)) {
+        throw new Error('Invalid workflow branch');
       }
-      await request<unknown>(
-        'POST',
-        `${repoPath}/actions/workflows/${encodeURIComponent(workflowFile)}/dispatches`,
-        { ref },
+      const params = new URLSearchParams({
+        branch: input.branch,
+        per_page: '20',
+      });
+      if (input.event) params.set('event', input.event);
+      const raw = await request<{ workflow_runs?: RawWorkflowRun[] }>(
+        'GET',
+        `${repoPath}/actions/workflows/${encodeURIComponent(input.workflowFile)}/runs?${params.toString()}`,
       );
+      return (raw?.workflow_runs ?? []).map((run) => ({
+        id: Number(run.id ?? 0),
+        event: run.event ?? '',
+        status: run.status ?? '',
+        conclusion: run.conclusion ?? null,
+        headBranch: run.head_branch ?? '',
+        headSha: run.head_sha ?? '',
+      }));
+    },
+    async approveWorkflowRun(runId) {
+      if (!Number.isInteger(runId) || runId <= 0) {
+        throw new Error('Invalid workflow run id');
+      }
+      await request<unknown>('POST', `${repoPath}/actions/runs/${runId}/approve`);
     },
     async closeIssue(issueNumber, stateReason) {
       await request<RawIssue>('PATCH', `${repoPath}/issues/${issueNumber}`, {

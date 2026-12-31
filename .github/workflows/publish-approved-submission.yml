@@ -6,8 +6,8 @@ name: Publish approved submission
 #  - checks the label actor's repository permission (admin/maintain) via the API;
 #  - re-validates the current issue content before touching data;
 #  - creates/updates one deterministic submission/issue-<N> branch per revision;
-#  - dispatches ci.yml on that branch so required checks run even though a
-#    GITHUB_TOKEN-created PR does not emit a normal pull_request run;
+#  - approves the pending pull_request CI run for that generated branch so the
+#    PR gets the same required checks as maintainer-created PRs (no personal token);
 #  - never uses a shell to evaluate issue text and never needs Supabase secrets.
 on:
   issues:
