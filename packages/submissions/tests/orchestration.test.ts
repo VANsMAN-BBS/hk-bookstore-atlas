@@ -12,6 +12,7 @@ import {
   type GitHubCommentData,
   type GitHubIssueData,
   type GitHubPullData,
+  type GitHubWorkflowRunData,
   type SubmissionGitHub,
 } from '../src/github';
 import { runLifecycle } from '../src/lifecycleRun';
@@ -53,8 +54,10 @@ class FakeGitHub implements SubmissionGitHub {
   nextCommentId = 1;
   nextPrNumber = 1000;
   failCreatePull: Error | null = null;
-  failDispatchWorkflow: Error | null = null;
-  dispatchedWorkflows: Array<{ workflowFile: string; ref: string }> = [];
+  failApproveWorkflowRun: Error | null = null;
+  failListWorkflowRuns: Error | null = null;
+  workflowRuns: GitHubWorkflowRunData[] = [];
+  approvedWorkflowRuns: number[] = [];
 
   addIssue(input: {
     number: number;
@@ -197,9 +200,21 @@ class FakeGitHub implements SubmissionGitHub {
     });
     return { number, htmlUrl };
   }
-  async dispatchWorkflow(workflowFile: string, ref: string): Promise<void> {
-    if (this.failDispatchWorkflow) throw this.failDispatchWorkflow;
-    this.dispatchedWorkflows.push({ workflowFile, ref });
+  async listWorkflowRuns(input: {
+    workflowFile: string;
+    branch: string;
+    event?: string;
+  }): Promise<GitHubWorkflowRunData[]> {
+    if (this.failListWorkflowRuns) throw this.failListWorkflowRuns;
+    return structuredClone(
+      this.workflowRuns.filter(
+        (run) => (!input.event || run.event === input.event) && run.headBranch === input.branch,
+      ),
+    );
+  }
+  async approveWorkflowRun(runId: number): Promise<void> {
+    if (this.failApproveWorkflowRun) throw this.failApproveWorkflowRun;
+    this.approvedWorkflowRuns.push(runId);
   }
   async closeIssue(issueNumber: number, stateReason: 'completed' | 'not_planned'): Promise<void> {
     const issue = this.issues.get(issueNumber);
@@ -308,7 +323,15 @@ function preflightDeps(github: FakeGitHub, now = new Date('2027-01-02T00:00:00.0
 }
 
 function publishDeps(github: FakeGitHub, git: FakeGit, now = new Date('2027-01-02T03:04:05.000Z')) {
-  return { github, repoRoot: tempDir, runGit: git.runGit, now: () => now, log: silentLog };
+  return {
+    github,
+    repoRoot: tempDir,
+    runGit: git.runGit,
+    now: () => now,
+    log: silentLog,
+    ciApprovalAttempts: 1,
+    ciApprovalIntervalMs: 0,
+  };
 }
 
 describe('preflight orchestration', () => {
@@ -576,6 +599,16 @@ describe('publish orchestration', () => {
       21,
       newIssueBody({ text: { images: 'https://github.com/user-attachments/assets/abc-123' } }),
     );
+    github.workflowRuns = [
+      {
+        id: 555,
+        event: 'pull_request',
+        status: 'completed',
+        conclusion: 'action_required',
+        headBranch: 'submission/issue-21',
+        headSha: 'deadbeef',
+      },
+    ];
     const result = await runPublish({
       ...publishDeps(github, git),
       issueNumber: 21,
@@ -594,10 +627,8 @@ describe('publish orchestration', () => {
     expect(pull.body).toContain('不會被寫入 `images`');
     expect(pull.body).toContain('不會自動修改 Supabase');
     expect(github.prLabels.get(1000)).toEqual([SUBMISSION_LABELS.submissionNew]);
-    expect(result.message).toBe('ci-dispatched');
-    expect(github.dispatchedWorkflows).toEqual([
-      { workflowFile: 'ci.yml', ref: 'submission/issue-21' },
-    ]);
+    expect(result.message).toBe('ci-approved:555');
+    expect(github.approvedWorkflowRuns).toEqual([555]);
 
     const snapshot = readSnapshot();
     expect(validateSnapshotData(snapshot)).toEqual({ valid: true, issues: [] });
@@ -627,11 +658,21 @@ describe('publish orchestration', () => {
     expect(publishComments[0]?.body).toContain('submission/issue-21');
   });
 
-  it('keeps the created PR when CI dispatch fails and reports the failure in the result', async () => {
+  it('keeps the created PR when approving the pending CI run fails and reports the failure', async () => {
     const github = new FakeGitHub();
     const git = makeGit();
     approvedNewIssueBody(github, 33);
-    github.failDispatchWorkflow = new Error('Resource not accessible by integration');
+    github.workflowRuns = [
+      {
+        id: 777,
+        event: 'pull_request',
+        status: 'action_required',
+        conclusion: 'action_required',
+        headBranch: 'submission/issue-33',
+        headSha: 'deadbeef',
+      },
+    ];
+    github.failApproveWorkflowRun = new Error('Resource not accessible by integration');
     const result = await runPublish({
       ...publishDeps(github, git),
       issueNumber: 33,
@@ -639,10 +680,35 @@ describe('publish orchestration', () => {
     });
     expect(result.outcome).toBe('created');
     expect(result.prNumber).toBe(1000);
-    expect(result.message).toContain('ci-dispatch-failed');
+    expect(result.message).toContain('ci-approval-failed');
     expect(result.message).toContain('Resource not accessible');
+    expect(github.approvedWorkflowRuns).toEqual([]);
     expect(github.pulls).toHaveLength(1);
     expect(github.botComments(33, PUBLISH_MARKER)[0]?.body).toContain('#1000');
+  });
+
+  it('does not approve a CI run that is already queued or running on the generated branch', async () => {
+    const github = new FakeGitHub();
+    const git = makeGit();
+    approvedNewIssueBody(github, 34);
+    github.workflowRuns = [
+      {
+        id: 556,
+        event: 'pull_request',
+        status: 'in_progress',
+        conclusion: null,
+        headBranch: 'submission/issue-34',
+        headSha: 'deadbeef',
+      },
+    ];
+    const result = await runPublish({
+      ...publishDeps(github, git),
+      issueNumber: 34,
+      actorLogin: 'maintainer',
+    });
+    expect(result.outcome).toBe('created');
+    expect(result.message).toBe('ci-run:556');
+    expect(github.approvedWorkflowRuns).toEqual([]);
   });
 
   it('allows the maintain role as well as admin', async () => {
@@ -1246,8 +1312,24 @@ describe('GitHub REST client', () => {
           };
         if (url.endsWith('/pulls'))
           return { status: 201, body: { number: 8, html_url: 'https://github.com/pull/8' } };
-        if (url.endsWith('/actions/workflows/ci.yml/dispatches') && init.method === 'POST')
-          return { status: 204 };
+        if (url.includes('/actions/workflows/ci.yml/runs') && (init.method ?? 'GET') === 'GET')
+          return {
+            status: 200,
+            body: {
+              workflow_runs: [
+                {
+                  id: 555,
+                  event: 'pull_request',
+                  status: 'completed',
+                  conclusion: 'action_required',
+                  head_branch: 'submission/issue-5',
+                  head_sha: 'abc',
+                },
+              ],
+            },
+          };
+        if (url.endsWith('/actions/runs/555/approve') && init.method === 'POST')
+          return { status: 201, body: {} };
         if (url.includes('/issues/5/comments') && (init.method ?? 'GET') === 'GET')
           return {
             status: 200,
@@ -1290,17 +1372,36 @@ describe('GitHub REST client', () => {
     expect(
       requests.find((request) => request.method === 'POST' && request.url.endsWith('/pulls'))?.body,
     ).toContain('"base":"main"');
-    await expect(client.dispatchWorkflow('ci.yml', 'submission/issue-5')).resolves.toBeUndefined();
     expect(
-      requests.find((request) => request.url.endsWith('/actions/workflows/ci.yml/dispatches'))
-        ?.body,
-    ).toContain('"ref":"submission/issue-5"');
-    await expect(client.dispatchWorkflow('bad name', 'main')).rejects.toThrow(
-      'Invalid workflow file name',
-    );
-    await expect(client.dispatchWorkflow('ci.yml', 'bad ref!')).rejects.toThrow(
-      'Invalid workflow ref',
-    );
+      await client.listWorkflowRuns({
+        workflowFile: 'ci.yml',
+        branch: 'submission/issue-5',
+        event: 'pull_request',
+      }),
+    ).toEqual([
+      {
+        id: 555,
+        event: 'pull_request',
+        status: 'completed',
+        conclusion: 'action_required',
+        headBranch: 'submission/issue-5',
+        headSha: 'abc',
+      },
+    ]);
+    expect(
+      requests.find((request) => request.url.includes('/actions/workflows/ci.yml/runs'))?.url,
+    ).toContain('branch=submission%2Fissue-5');
+    await expect(client.approveWorkflowRun(555)).resolves.toBeUndefined();
+    expect(
+      requests.find((request) => request.url.endsWith('/actions/runs/555/approve'))?.method,
+    ).toBe('POST');
+    await expect(
+      client.listWorkflowRuns({ workflowFile: 'bad name', branch: 'main' }),
+    ).rejects.toThrow('Invalid workflow file name');
+    await expect(
+      client.listWorkflowRuns({ workflowFile: 'ci.yml', branch: 'bad ref!' }),
+    ).rejects.toThrow('Invalid workflow branch');
+    await expect(client.approveWorkflowRun(0)).rejects.toThrow('Invalid workflow run id');
   });
 
   it('throws GitHubApiError with status for failed requests', async () => {
