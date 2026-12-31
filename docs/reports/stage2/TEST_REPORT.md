@@ -213,7 +213,7 @@ pnpm db:test:stop   -> hkb-postgres-test (stopped)
   - 頁面上的提交連結全部指向 GitHub：`issues/new/choose`、`issues/new?template=new-bookstore.yml`、`issues/new?template=update-bookstore.yml`、倉庫首頁；**沒有** `/login`、`/register`、`/contribute` 連結。
 - **已移除路由**：直接開啟 `/hk-bookstore-atlas/contribute`、`/login`、`/register`（深層連結 ×3）→ 全部渲染應用內 404 頁（`h1 = 這一頁，不在書架上。`），頁面 `input/textarea/select` 數量 **0**；無登入或投稿表單。
 - **名錄頁** `/bookstores`：`h1 = 香港的書店，按圖可尋`、`共 0 間已收錄書店`；空狀態與頁尾連到 GitHub forms。
-- 截圖（本地暫存）：`C:\Users\van\.cache\opencode\browser-exports\...\screenshot.jpg`。
+- 截圖（本地暫存）：`%USERPROFILE%\.cache\opencode\browser-exports\...\screenshot.jpg`。
 - 限制：未做 mobile viewport 幾何回歸、Lighthouse／axe（Stage 1.5 已列，Stage 2 未新增此類工具）。
 
 ## 7. CI 真實 runner 結果（GitHub Actions）

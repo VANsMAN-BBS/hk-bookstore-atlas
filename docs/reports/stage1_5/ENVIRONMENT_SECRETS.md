@@ -68,7 +68,7 @@ Copy-Item .env.example .env.local
 
 ## 7. 本機臨時檔清理紀錄
 
-驗證完成後已刪除以下暫存（位於 `C:\Users\van\AppData\Local\Temp\opencode\` 等系統暫存，不屬於倉庫）：DB 密碼檔、GitHub/Supabase 金鑰擷取檔、service role / secret / anon / publishable key 檔、Supabase access token 檔、瀏覽器測試帳號檔、PTY 登入腳本與日誌、臨時 clone（`hkb-sha256-work` 內含 remote 設定但無密鑰）、探測用檔案。保留：SHA-1 備份 bundle 與舊 `.git`（`hkb-backup-sha1`，供歷史審計／還原）。
+驗證完成後已刪除以下暫存（位於 `%LOCALAPPDATA%\Temp\opencode\` 等系統暫存，不屬於倉庫）：DB 密碼檔、GitHub/Supabase 金鑰擷取檔、service role / secret / anon / publishable key 檔、Supabase access token 檔、瀏覽器測試帳號檔、PTY 登入腳本與日誌、臨時 clone（`hkb-sha256-work` 內含 remote 設定但無密鑰）、探測用檔案。保留：SHA-1 備份 bundle 與舊 `.git`（`hkb-backup-sha1`，供歷史審計／還原）。
 
 ## 8. 缺失清單（需用戶提供）
 

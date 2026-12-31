@@ -8,13 +8,13 @@
 
 | 檢查         | 結果                                                                                                                                                                                                     |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 工作目錄     | `E:\Opencode_project\hk-bookstore-atlas`（正確專案，無 `.git` 以外異常）                                                                                                                                 |
+| 工作目錄     | `<PROJECT_ROOT>`（正確專案，無 `.git` 以外異常）                                                                                                                                                         |
 | 分支 / HEAD  | `main` / `b173c36a776ee4cf9eb653ff2c74e3aaecb5e58a`（SHA-1，單一 commit，146 檔）                                                                                                                        |
 | 工作區       | 乾淨（0 變更）                                                                                                                                                                                           |
 | 原 remote    | 無                                                                                                                                                                                                       |
 | `gh` CLI     | 2.108.0；keyring token 已失效（HTTP 401 `Bad credentials`，refresh 亦超時）                                                                                                                              |
 | 可用替代認證 | Git Credential Manager（GCM）儲存的 GitHub token 有效：`VANsMAN-BBS`（id 68843740），scopes `gist, repo, workflow`，對倉庫有 `admin/push/pull`。全程只經記憶體環境變數 `GH_TOKEN` 使用，未寫入檔案或日誌 |
-| 網絡         | `api.github.com` 可直連；`github.com` 系統 DNS 解析至 `20.247.166.64` 不可達；改用本機代理 `127.0.0.1:7897` 後 git 操作正常。`gh`／API 不受影響                                                          |
+| 網絡         | `api.github.com` 可直連；`github.com` 系統 DNS 解析至 `<RESOLVED_GITHUB_IP>` 不可達；改用本機代理 `127.0.0.1:<LOCAL_PROXY_PORT>` 後 git 操作正常。`gh`／API 不受影響                                     |
 | 遠端狀態     | 已存在且 public；`has_pages=false`；`main` 有一個 `Initial commit`（`3630faa…`，作者 `Vas`，2026-12-31T09:52:44Z），僅含 79 bytes 的 `README.md`                                                         |
 
 ## 2. 關鍵發現：遠端是 SHA-256 物件格式
@@ -26,8 +26,8 @@
 ### 2.1 經用戶確認的處理方式（無損整合）
 
 1. **備份 SHA-1 倉庫**（保留完整歷史，未刪除）：
-   - bundle：`C:\Users\van\AppData\Local\Temp\hkb-backup-sha1\hk-bookstore-atlas-sha1-before-conversion.bundle`（`git bundle verify`：完整歷史、sha1、ok）
-   - 原始 `.git` 目錄：`C:\Users\van\AppData\Local\Temp\hkb-backup-sha1\project-git-sha1\`
+   - bundle：`%LOCALAPPDATA%\Temp\hkb-backup-sha1\hk-bookstore-atlas-sha1-before-conversion.bundle`（`git bundle verify`：完整歷史、sha1、ok）
+   - 原始 `.git` 目錄：`%LOCALAPPDATA%\Temp\hkb-backup-sha1\project-git-sha1\`
    - 註：上述位於系統臨時目錄，不屬於倉庫；如日後被清理，仍可由 bundle 還原 SHA-1 倉庫。
 2. **無損轉換**：`git fast-export --all` → `git init --object-format=sha256` → `git fast-import`；轉換後 commit 為 `11b83a6`，作者、作者日期、提交者、提交日期、commit message 與樹內容與 `b173c36` 完全一致；轉換工作樹 146 個檔案逐一 SHA-256 比對 `mismatch=0, missing=0`。
 3. **非破壞性合併遠端提交**：在轉換後倉庫 `git fetch origin` 取得 `3630faa`，`git merge --allow-unrelated-histories --no-ff origin/main`；唯一衝突為 `README.md`（add/add），解析為保留本地完整專案 README；合併提交 `6c86d30`。

@@ -84,7 +84,7 @@ issues.labeled(review:approved)
 
 ## 8. 已知限制
 
-- **自動 PR 不保證會自動跑 `CI`**（`GITHUB_TOKEN` 事件限制）：遠端實測 PR #13 對應的 `pull_request` CI run `52963489285` 為 startup failure（0 jobs、未執行任何步驟）；維護者本人建立的 PR #14 的 CI run `52964152803` 則正常完成。PR 產生流程本身已重新驗證 Issue 內容及快照 schema/語意（PR #13 的提案快照本地驗證 17/17 通過），但未跑完整測試。維護者合併前可手動 `gh workflow run ci.yml --ref submission/issue-<N>`，或 push 一個提交到該分支後再合併。
+- **【Stage 2.5 已更新】自動 PR 的 CI**：Stage 2 當時 PR #13 的 `pull_request` CI run `52963489285` 因 `GITHUB_TOKEN` 事件限制而 startup failure（0 jobs；維護者 PR #14 的 CI `52964152803` 正常）。Stage 2.5 起 `publishRun` 在建立 PR 後呼叫 `github.dispatchWorkflow('ci.yml', branch)`，publish job 取得必要的 `actions: write`，以內建 `GITHUB_TOKEN` 顯式 `workflow_dispatch` 觸發可信的 `ci.yml`（無 PAT、無新 secret）；dispatch 失敗只記 warning，PR 仍可手動 `gh workflow run ci.yml --ref submission/issue-<N>`。詳見 `docs/reports/stage2_5/GITHUB_GOVERNANCE.md` 與 `WORKFLOW_SECURITY_AUDIT.md`。
 - 不會自動合併 PR；必須由維護者檢視後合併。
 - 不會修改 Supabase / Storage（Stage 3 / Stage 5）。
 - 更新表單的「成功 PR」路徑在正式快照目前為 0 筆書店時無法遠端示範（`TARGET_NOT_FOUND`）；以單元測試與 fixture 快照覆蓋建構邏輯。

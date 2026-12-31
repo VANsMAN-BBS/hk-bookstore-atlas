@@ -53,7 +53,7 @@
 
 ```powershell
 # 本機 GitHub 操作：gh CLI 的 keyring token 已失效；git 需經本機代理
-$env:HTTPS_PROXY = 'http://127.0.0.1:7897'; $env:HTTP_PROXY = 'http://127.0.0.1:7897'
+$env:HTTPS_PROXY = 'http://127.0.0.1:<LOCAL_PROXY_PORT>'; $env:HTTP_PROXY = 'http://127.0.0.1:<LOCAL_PROXY_PORT>'
 git fetch origin; git status -sb; git push origin main
 
 # gh 操作（若 gh auth status 仍失效）：以 GCM token 注入 GH_TOKEN（不要寫入檔案）
@@ -78,13 +78,13 @@ pnpm db:test:start; pnpm db:test:reset; pnpm test:db; pnpm test:data:integration
 ```
 
 - 雲端 DB URL（`SUPABASE_DB_URL`）只在 GitHub `data-maintenance` environment secret；本機要用 `data:export`/`data:import` 時，從 Dashboard 取得／重設 DB 密碼後在 `.env.local` 設 `DATABASE_URL=postgresql://postgres.yexmvjeowzawkrtzlbfs:<pw>@aws-1-ap-southeast-1.pooler.supabase.com:5432/postgres?uselibpqcompat=true&sslmode=require`（伺服器端專用，永不 `VITE_` 前綴、不提交）。
-- 本機系統 DNS 對 `github.com` 不可靠；若 git 連不上，確認 Clash/代理 `127.0.0.1:7897` 正在運行。
+- 本機系統 DNS 對 `github.com` 不可靠；若 git 連不上，確認 本機代理 `127.0.0.1:<LOCAL_PROXY_PORT>` 正在運行。
 - `supabase/.temp/` 是 linked 狀態，已 gitignored。
 
 ## 5. 重要注意事項（踩坑紀錄）
 
 1. **Action 版本**：`actions/checkout` 必須 ≥ v6.0.3（建議 v7）才能 checkout SHA-256 倉庫；`workflows.test.ts` 已鎖定最低主版本。不要降級。
-2. **SHA-256 倉庫**：本地 `.git` 是 SHA-256。原本 SHA-1 commit `b173c36` 對應 `11b83a6`；SHA-1 備份在 `C:\Users\van\AppData\Local\Temp\hkb-backup-sha1\`（bundle + 舊 `.git`）。不要把 sha1 物件 push 回 SHA-256 remote（Git 會拒絕 `mismatched algorithms`）。
+2. **SHA-256 倉庫**：本地 `.git` 是 SHA-256。原本 SHA-1 commit `b173c36` 對應 `11b83a6`；SHA-1 備份在 `%LOCALAPPDATA%\Temp\hkb-backup-sha1\`（bundle + 舊 `.git`）。不要把 sha1 物件 push 回 SHA-256 remote（Git 會拒絕 `mismatched algorithms`）。
 3. **Supabase CLI 3.8.0**：非 TTY 不支援自動 login；token 存 Windows Credential Manager；`link` 需要 `SUPABASE_DB_PASSWORD` 環境變數；`orgs create`／`projects create` 是 agent 模式時要 `--yes`。
 4. **DB 連線**：雲端 catalog 查詢建議用 Management API `POST /v1/projects/{ref}/database/query`（`read_only=true` → `supabase_read_only_user`；`read_only=false` → `postgres`，可作 bootstrap/緊急修復）。pooler 直連慢，且 pg `sslmode=require` 在本機需加 `uselibpqcompat=true`。
 5. **Auth 測試**：`example.com` / `example.org` 會被 GoTrue 拒絕（`email_address_invalid`）；測試可用非公開的保留網域；GoTrue 內建 SMTP 每小時只容許極少郵件，設定自訂 SMTP 前不要用公開 signup 做自動化測試。

@@ -1,7 +1,7 @@
 # HK Bookstore Atlas — Stage 1 最終驗收報告
 
 - **日期**：2026-12-31
-- **工作目錄**：`E:\Opencode_project\hk-bookstore-atlas`
+- **工作目錄**：`<PROJECT_ROOT>`
 - **執行模式**：直接實作（非只顧問/設計）
 - **交付範圍**：Foundation、Database Architecture & Deployment Infrastructure
 - **Stage 1 最終狀態**：**`PASS_WITH_REVIEW`**

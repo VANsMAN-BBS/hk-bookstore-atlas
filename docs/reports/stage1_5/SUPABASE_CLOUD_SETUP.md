@@ -8,7 +8,7 @@
 
 - 初次檢查：`supabase projects list` → `Access token not provided`；環境無 `SUPABASE_ACCESS_TOKEN`、`~/.supabase` 無 access-token、Windows Credential Manager 無 Supabase 項目。
 - CLI 3.8.0 在非 TTY／agent 環境拒絕自動登入（`LoginMissingTokenError`），故以暫時 Python `pywinpty` PTY 包裝執行官方 `supabase login --no-browser --agent no`，由**用戶在瀏覽器完成授權**（期間第一次連結回報 `User not found`，用戶先登入 <https://supabase.com/dashboard> 後重開新連結成功，輸入驗證碼後 CLI 回報 `Token ... created successfully`、`You are now logged in`）。
-- 登入身份：`VANsMAN-BBS` / `3173752445@qq.com`（user id `d060ebba-283f-4dc9-86da-3b87ec3183d9`）。
+- 登入身份：`VANsMAN-BBS`（GitHub 公開帳號；個人電郵與帳號 ID 已於 Stage 2.5 從文件移除）。
 - token 存於 Windows Credential Manager（`Supabase CLI:supabase`）；本文件不包含任何 token 值。登出可用 `supabase logout`。
 
 ## 2. 專案建立（已確認費用與區域）
@@ -17,10 +17,10 @@
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 初始專案／組織 | `orgs list` → `[]`；`projects list` → `[]`（帳號無任何組織或專案）                                                                                                  |
 | 用戶確認       | 以問題確認：建立免費組織 + `hk-bookstore-atlas-staging`、預設實例、Free plan、不開 HA／付費附加項；DB 密碼由系統隨機產生                                            |
-| 建立組織       | `supabase orgs create hk-bookstore-atlas --yes` → id `pbgtsonlnqdjquypkopx`                                                                                         |
+| 建立組織       | `supabase orgs create hk-bookstore-atlas --yes` → id `<SUPABASE_ORG_ID>`                                                                                            |
 | 首次區域嘗試   | `--region ap-east-1`（香港）→ 失敗：`ap-east-1 is a private region at the moment; please contact support with your use-case.`（未建立任何資源）                     |
 | 最終區域       | `ap-southeast-1`（新加坡，CLI `projects create --help` 列出的公開選項中最接近香港；為用戶事先提供的備選）                                                           |
-| 建立專案       | `supabase projects create hk-bookstore-atlas-staging --org-id pbgtsonlnqdjquypkopx --region ap-southeast-1 --size 預設 --yes` → 成功                                |
+| 建立專案       | `supabase projects create hk-bookstore-atlas-staging --org-id <SUPABASE_ORG_ID> --region ap-southeast-1 --size 預設 --yes` → 成功                                   |
 | DB 密碼        | 34 字元隨機（base64url 字元集 + 後綴），不寫入倉庫、不輸出至日誌；只存於 GitHub `data-maintenance` environment secret `SUPABASE_DB_URL`（本機暫存檔已於交接前刪除） |
 
 ## 3. 專案識別與連線資訊（非敏感）
@@ -29,7 +29,7 @@
 | -------------- | ---------------------------------------------------------------------------------------------------- |
 | 專案名稱       | `hk-bookstore-atlas-staging`                                                                         |
 | Project ref    | `yexmvjeowzawkrtzlbfs`                                                                               |
-| 組織           | `hk-bookstore-atlas`（`pbgtsonlnqdjquypkopx`）                                                       |
+| 組織           | `hk-bookstore-atlas`（`<SUPABASE_ORG_ID>`）                                                          |
 | 區域           | `ap-southeast-1`（Singapore）                                                                        |
 | 建立時間       | 2026-12-31T08:01:11Z                                                                                 |
 | 狀態           | `ACTIVE_HEALTHY`（API `GET /v1/projects/{ref}`）                                                     |
