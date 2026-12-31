@@ -13,7 +13,7 @@
 > - 投稿指南：[CONTRIBUTING.md](CONTRIBUTING.md) · 目前架構：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 > - 階段報告：[Stage 2.5](docs/reports/stage2_5/README.md) · [Stage 2](docs/reports/stage2/README.md) · [Stage 1.5](docs/reports/stage1_5/README.md) · [Stage 1](docs/reports/stage1/FINAL_REPORT.md)
 
-> **Stage 2.5 狀態：`PASS_WITH_REVIEW`**（倉庫治理、安全加固與衛生）。GitHub `main` 已由 Ruleset 保護（禁止直接推送／force push／刪除；PR 必須通過 CI 兩個必要檢查），Actions 固定 full SHA、限制白名單並要求 `repo:check`；自動 PR 由 `publish` workflow 顯式 dispatch CI（無 PAT）。所有受追蹤檔案已脫敏，並以 `pnpm repo:check` 在本地與 CI 防止敏感資訊、本機路徑、過程文件及受保護檔案回歸。殘餘：舊 Git 歷史仍含 Stage 2.5 前的本機路徑與個人帳號資料（無憑證；未重寫歷史），單人維護故 Ruleset 不設必要審批數；詳見 [`docs/reports/stage2_5/KNOWN_LIMITATIONS.md`](docs/reports/stage2_5/KNOWN_LIMITATIONS.md)。
+> **Stage 2.5 狀態：`PASS_WITH_REVIEW`**（倉庫治理、安全加固與衛生）。GitHub `main` 已由 Ruleset 保護（禁止直接推送／force push／刪除；PR 必須通過 CI 兩個必要檢查），Actions 固定 full SHA、限制白名單並要求 `repo:check`；自動 PR 由 `publish` workflow 以內建 `GITHUB_TOKEN` 核准其 pending `pull_request` CI run（無 PAT）。所有受追蹤檔案已脫敏，並以 `pnpm repo:check` 在本地與 CI 防止敏感資訊、本機路徑、過程文件及受保護檔案回歸。殘餘：舊 Git 歷史仍含 Stage 2.5 前的本機路徑與個人帳號資料（無憑證；未重寫歷史），單人維護故 Ruleset 不設必要審批數；詳見 [`docs/reports/stage2_5/KNOWN_LIMITATIONS.md`](docs/reports/stage2_5/KNOWN_LIMITATIONS.md)。
 
 ## 技術棧（已鎖定）
 
@@ -207,7 +207,7 @@ pnpm data:import -- --file data/imports/batch.csv --format csv --execute --confi
 - 瀏覽器只使用 `VITE_SUPABASE_URL`、`VITE_SUPABASE_ANON_KEY`、`VITE_GOOGLE_MAPS_API_KEY`；Service Role Key 與 `DATABASE_URL` 永不進入 Vite 原始碼、快照或 build。
 - **公眾提交走 GitHub**：Issue Forms → 自動預檢（只檢查格式與候選重複，不是事實核實）→ 只有 `admin`/`maintain` 可設定審核結果 → 只有 `review:approved` 才會由 workflow 產生只修改 `data/snapshots/bookstores.json` 的 PR → 由維護者人工合併。普通使用者無法直接修改正式 JSON、網站資料或 Storage。
 - **Issue 內容視為不可信資料**：workflow 的 `run:` 不含任何 `${{ }}` 事件插值、無 `eval`、git 以參數陣列呼叫；Issue 文字在留言／PR 經 HTML 與 Markdown 轉義；第三方 Actions 全部固定 commit SHA（repo 強制 `sha_pinning_required=true` 與受限 action 白名單）；預檢／審核 workflow 沒有 Supabase／DB 憑證。
-- **治理與回歸防線（Stage 2.5）**：`main` Ruleset 禁止直接推送／force push／刪除，PR 必須通過 CI 兩個必要檢查（`Quality, data validation, tests and build`、`Real PostgreSQL migrations, RLS and data-tool integration`，後者含真 DB）；所有 PR 與部署前執行 `pnpm repo:check`（個人路徑／憑證／Git 排除／Markdown 連結／受保護檔案與依賴 white-list）；過程性資料留在 ignored `maintenance/local/`。自動 PR 由 `publish` workflow 以 `GITHUB_TOKEN` 呼叫 `workflow_dispatch` 觸發 `ci.yml`（無 PAT；`publish` job 只有必要的 `actions: write`）。
+- **治理與回歸防線（Stage 2.5）**：`main` Ruleset 禁止直接推送／force push／刪除，PR 必須通過 CI 兩個必要檢查（`Quality, data validation, tests and build`、`Real PostgreSQL migrations, RLS and data-tool integration`，後者含真 DB）；所有 PR 與部署前執行 `pnpm repo:check`（個人路徑／憑證／Git 排除／Markdown 連結／受保護檔案與依賴 white-list）；過程性資料留在 ignored `maintenance/local/`。自動 PR 建立後由 `publish` workflow 以 `GITHUB_TOKEN` 核准該生成分支的 pending `pull_request` `ci.yml` run（`publish` job 只有必要的 `actions: write`；無 PAT；實測 PR #35 兩個必要 checks success、`mergeable_state=clean`）。
 - **圖片**：Issue 中的圖片只屬待審核線索，不會被下載、複製到 Storage 或寫入 `images[]`；`bookstore-pending`（私有）／`bookstore-public`（公開）的既有兩階段合約與 RLS 保留，但 Stage 2 不新增任何未審核圖片。圖片審核編排器與上載 UI 屬後續階段（Stage 5）。
 - **Supabase 為網站唯讀執行時副本**：現有 RLS、GRANT、migration 未改動；舊 `contributions`/`profiles`/`review_contribution()` 結構仍存在但網站已不使用（建議 Stage 3 清理）。GitHub → Supabase 同步屬 Stage 3。
 - **網站**：公開瀏覽、搜尋、篩選、地圖、詳情頁不需要登入；`/login`、`/register`、`/contribute` 已移除（訪問顯示 404 頁）；Supabase client 只用 publishable key 讀取公開資料，停用瀏覽器 session 持久化。

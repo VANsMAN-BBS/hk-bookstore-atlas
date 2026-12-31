@@ -86,6 +86,12 @@
 - 新增 `scripts/repo-check/` 使用既有 Node 內建能力與 `tsx`，不引入新依賴。
 - 掃描器本身不掃描 Git 歷史（CI 每次 clone 只有 shallow 歷史）；歷史檢查為本階段人工／腳本一次性完成，記錄於 SECURITY_AND_REDACTION_AUDIT。
 
+## 3.1 遠端驗證後追加的精簡／修正
+
+- **舊測試對空快照的硬編碼**：`tests/validation/stage2-product.test.ts` 與 `tests/validation/workflows.test.ts` 曾斷言 `bookstores` 必為 `[]`，令合法書店 PR 分支的 CI 必定失敗（由真實自動 PR 驗證發現）。已改為只檢查快照格式（schema 1.0.0、array）、秘密衛生與已審核依賴；資料正確性交由 `pnpm validate:data`（PR #18）。
+- **自動 PR CI 方案**：原 `dispatchWorkflow` 方案經實測無法令 check suite 關聯 PR；改為 `listWorkflowRuns` + `approveWorkflowRun` 核准原生 `pull_request` CI run（PR #29），移除未再使用的 dispatch 方法與測試。
+- 上述改動沒有新增依賴、migration 或正式資料變更。
+
 ## 4. 資料與歷史保護
 
 - 未修改任何 `data/snapshots/bookstores.json` 內容（仍 0 書店、相同 hash）；未執行資料庫 migration、未刪表、未寫入 Supabase／Storage。

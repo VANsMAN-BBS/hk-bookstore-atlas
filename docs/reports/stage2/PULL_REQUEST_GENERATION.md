@@ -84,7 +84,7 @@ issues.labeled(review:approved)
 
 ## 8. 已知限制
 
-- **【Stage 2.5 已更新】自動 PR 的 CI**：Stage 2 當時 PR #13 的 `pull_request` CI run `52963489285` 因 `GITHUB_TOKEN` 事件限制而 startup failure（0 jobs；維護者 PR #14 的 CI `52964152803` 正常）。Stage 2.5 起 `publishRun` 在建立 PR 後呼叫 `github.dispatchWorkflow('ci.yml', branch)`，publish job 取得必要的 `actions: write`，以內建 `GITHUB_TOKEN` 顯式 `workflow_dispatch` 觸發可信的 `ci.yml`（無 PAT、無新 secret）；dispatch 失敗只記 warning，PR 仍可手動 `gh workflow run ci.yml --ref submission/issue-<N>`。詳見 `docs/reports/stage2_5/GITHUB_GOVERNANCE.md` 與 `WORKFLOW_SECURITY_AUDIT.md`。
+- **【Stage 2.5 已更新】自動 PR 的 CI**：Stage 2 當時 PR #13 的 `pull_request` CI run `52963489285` 因 `GITHUB_TOKEN` 事件限制而 startup failure（0 jobs；維護者 PR #14 的 CI `52964152803` 正常）。Stage 2.5 改為在建立 PR 後由 `publishRun` 呼叫 `listWorkflowRuns` 找到該生成分支的 pending `pull_request` `ci.yml` run，再以 `approveWorkflowRun` 核准（publish job 取得必要的 `actions: write`；內建 `GITHUB_TOKEN`；無 PAT、無新 secret）。核准後 CI 以正常 `pull_request` 事件執行，兩個 check-runs 關聯 PR，Ruleset 必要檢查才真正滿足（早期嘗試 `workflow_dispatch` 的 check suite 不關聯 PR，已棄用）。核准失敗只記 warning，PR 保持 blocked（不繞過 CI）。詳見 `docs/reports/stage2_5/GITHUB_GOVERNANCE.md` 與 `WORKFLOW_SECURITY_AUDIT.md`。
 - 不會自動合併 PR；必須由維護者檢視後合併。
 - 不會修改 Supabase / Storage（Stage 3 / Stage 5）。
 - 更新表單的「成功 PR」路徑在正式快照目前為 0 筆書店時無法遠端示範（`TARGET_NOT_FOUND`）；以單元測試與 fixture 快照覆蓋建構邏輯。

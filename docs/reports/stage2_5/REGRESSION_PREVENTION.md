@@ -85,14 +85,14 @@ pnpm repo:check:health      # 核心檔案保護、migration/workflow 追蹤、�
 
 - `pnpm repo:check:health` 與 `gitignore` section 會在本地與 CI 檢查：快照、schema、dictionary、migrations、Issue Forms、workflows、核心測試、README／ARCHITECTURE／CONTRIBUTING、Stage 2.5 報告、`validate.ts`／`submissions` 核心檔是否仍存在、受追蹤且不被 `.gitignore` 排除。
 - 任何刪除核心檔的 PR 無法通過 CI 與 Ruleset；即使繞過（admin 改規則）仍會留下 Git 審計記錄。
-- 快照內容本身由 `pnpm validate:data`、`tests/validation/stage2-product.test.ts`（不可新增虛構書店）與 `packages/data-tools` schema／hash 驗證保護；Stage 2.5 未修改快照。
+- 快照內容本身由 `pnpm validate:data` 與 `packages/data-tools` schema／hash／業務規則驗證保護；Stage 2.5 未修改快照。Stage 2.5 後續把兩個硬編碼「快照必須為空」的舊測試改為只驗證格式與秘密衛生，讓合法核准 PR 分支（含書店資料）也能通過 CI，不再誤擋正式資料 PR。
 - 測試當中的合成樣本只用於 `scripts/repo-check/repo-check.test.ts` 的暫存目錄，完成後刪除；不會寫入 repo 或正式資料。
 
 ## 7. 本階段驗證摘要
 
 | 檢查                                                      | 結果                                                                 |
 | --------------------------------------------------------- | -------------------------------------------------------------------- |
-| `pnpm repo:check`（全套）                                 | **PASS**（0 FAIL、0 WARN；精確掃描數見 TEST_REPORT）                 |
+| `pnpm repo:check`（全套）                                 | **PASS**（0 FAIL、0 WARN；221 追蹤檔／58 Markdown，見 TEST_REPORT）  |
 | `pnpm repo:check:paths/secrets/gitignore/markdown/health` | 全部 PASS                                                            |
 | `scripts/repo-check/repo-check.test.ts`                   | **11 / 11 passed**（另納入 `pnpm test:unit`）                        |
 | CI 品質 job 的 `pnpm repo:check` 步驟                     | 在受限制 Actions 設定下，CI run 成功（實際 run 見 TEST_REPORT）      |
