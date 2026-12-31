@@ -1,6 +1,6 @@
 # Stage 2 Delivery Documents — GitHub-Native Submission & Moderation
 
-> **Stage 2.5 後續更新（2026-12-31）**：本目錄記錄 Stage 2 當時的設計與驗證。Stage 2.5 已處理本文的 D1（自動 PR CI 改為 `publish` workflow 以內建 `GITHUB_TOKEN` 顯式 `workflow_dispatch` `ci.yml`，無 PAT）、D2（`main` 已由 Ruleset `Protect main (Stage 2.5)` 保護），並收緊 Actions 權限與加入 `pnpm repo:check`；D3 `can_approve_pull_request_reviews=true` 經評估保留（PR 建立必要）。現況見 [`../stage2_5/README.md`](../stage2_5/README.md) 與 [`../stage2_5/GITHUB_GOVERNANCE.md`](../stage2_5/GITHUB_GOVERNANCE.md)。
+> **Stage 2.5 後續更新（2026-12-31）**：本目錄記錄 Stage 2 當時的設計與驗證。Stage 2.5 已處理本文的 D1（自動 PR 由 `publish` workflow 以內建 `GITHUB_TOKEN` 核准其原生 `pull_request` `ci.yml` run，`actions: write`、無 PAT；實測 PR 必要檢查 success 且 `mergeable_state=clean`）、D2（`main` 已由 Ruleset `Protect main (Stage 2.5)` 保護），並收緊 Actions 權限與加入 `pnpm repo:check`；D3 `can_approve_pull_request_reviews=true` 經評估保留（PR 建立必要）。現況見 [`../stage2_5/README.md`](../stage2_5/README.md) 與 [`../stage2_5/GITHUB_GOVERNANCE.md`](../stage2_5/GITHUB_GOVERNANCE.md)。
 
 - **最終狀態**：`PASS_WITH_REVIEW`（核心流程本機 + 真實 GitHub 遠端驗證通過；少數邊界情境未在遠端完整覆蓋，見 KNOWN_LIMITATIONS.md）
 - **日期**：2026-12-31

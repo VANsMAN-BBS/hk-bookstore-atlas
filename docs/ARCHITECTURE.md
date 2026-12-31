@@ -20,7 +20,7 @@ validate-submission.yml（GITHUB_TOKEN：contents: read, issues: write）      �
   ▼                                                                        │
 moderate-submission.yml（狀態機、權限）  +  publish-approved-submission.yml（權限、重驗、建 PR）
                                                  │  GITHUB_TOKEN：contents/issues/pull-requests: write
-                                                 │  PR 建立後 dispatch ci.yml（actions: write，內建 token）
+                                                 │  PR 建立後核准其 pending pull_request ci.yml run（actions: write，內建 token）
                                                  ▼
                               分支 submission/issue-<N>(-r<K>)?
                               PR 只修改 data/snapshots/bookstores.json（正式資料權威版本）
@@ -57,7 +57,7 @@ GitHub Pages 靜態網站（apps/web）：首頁地圖、書店名錄、詳情�
 1. **提交**：Issue Forms（`.github/ISSUE_TEMPLATE/`）提供結構化欄位；標籤自動加 `submission:new|update` + `review:pending`。
 2. **自動預檢**（`validate-submission.yml`）：讀 `GITHUB_EVENT_PATH`，解析 `### label` 區段、checkbox、NFKC／URL 正規化、18 區／13 類別／座標／電話／營業時間／來源／圖片連結驗證、重複候選；加 `validation:passed|failed`、`duplicate:suspected`；以 `<!-- hkb-preflight:v1 -->` upsert 單一機器人留言；格式無效時移除 `review:approved`。公開 Issue 非表單內容會被跳過。
 3. **人工審核**：`moderate-submission.yml` 維護互斥的 `review:*` 狀態（`PENDING → NEEDS_INFO → APPROVED / REJECTED`）；只有 admin/maintain 可操作；`review:rejected` 會關閉 Issue。
-4. **PR 產生**（`publish-approved-submission.yml`）：由 `review:approved` 觸發；以 GitHub API 驗證操作者權限 → 重新預檢目前內容 → `planPublish()` 檢查既有 PR（open → 不重複；merged → 不再建；closed-unmerged → 下一個 `-rN` 修訂分支；殘留同名遠端分支 → 自動升版）→ 建構新快照（`validateSnapshotData` 必過）→ commit/push 僅 `submission/issue-*` 分支 → 建立 PR（標題、Issue 連結、審核資訊、fingerprint、變更摘要、待審核圖片清單）→ 留言 → 以內建 `GITHUB_TOKEN` 呼叫 `workflow_dispatch` 在該分支觸發 `ci.yml`（Stage 2.5；無 PAT；dispatch 失敗只記 warning，不建重複 PR）。
+4. **PR 產生**（`publish-approved-submission.yml`）：由 `review:approved` 觸發；以 GitHub API 驗證操作者權限 → 重新預檢目前內容 → `planPublish()` 檢查既有 PR（open → 不重複；merged → 不再建；closed-unmerged → 下一個 `-rN` 修訂分支；殘留同名遠端分支 → 自動升版）→ 建構新快照（`validateSnapshotData` 必過）→ commit/push 僅 `submission/issue-*` 分支 → 建立 PR（標題、Issue 連結、審核資訊、fingerprint、變更摘要、待審核圖片清單）→ 留言 → 以內建 `GITHUB_TOKEN` 尋找並核准該生成分支的 pending `pull_request` `ci.yml` run（Stage 2.5；`actions: write`；無 PAT；核准失敗只記 warning，不建重複 PR、不繞過 Ruleset）。
 5. **合併**：只由維護者手動在 PR 合併（Ruleset 要求 PR + CI 兩個必要檢查；`strict_required_status_checks_policy=true`）；`submission-pr-lifecycle.yml` 依 merged / closed-unmerged 更新 Issue 標籤與留言（`sync:pending` vs `review:needs-info`）。
 
 細節：[GITHUB_ISSUE_FORMS.md](reports/stage2/GITHUB_ISSUE_FORMS.md)、[VALIDATION_WORKFLOW.md](reports/stage2/VALIDATION_WORKFLOW.md)、[DUPLICATE_DETECTION.md](reports/stage2/DUPLICATE_DETECTION.md)、[MODERATION_WORKFLOW.md](reports/stage2/MODERATION_WORKFLOW.md)、[PULL_REQUEST_GENERATION.md](reports/stage2/PULL_REQUEST_GENERATION.md)、[SUBMISSION_DATA_SCHEMA.md](reports/stage2/SUBMISSION_DATA_SCHEMA.md)。
@@ -101,11 +101,11 @@ GitHub Pages 靜態網站（apps/web）：首頁地圖、書店名錄、詳情�
 | `data-import.yml`                 | 僅 `workflow_dispatch`                   | `contents: read`；env `data-maintenance`                                                         | 手動受控資料匯入（Stage 1 遺留工具；需 `SUPABASE_DB_URL`）                                                                            |
 | `validate-submission.yml`         | `issues: [opened, edited, reopened]`     | `contents: read, issues: write`                                                                  | 自動預檢                                                                                                                              |
 | `moderate-submission.yml`         | `issues: [labeled]`（`review:*`）        | `contents: read, issues: write`                                                                  | 審核狀態機、權限還原                                                                                                                  |
-| `publish-approved-submission.yml` | `issues: [labeled]`（`review:approved`） | top `contents: read`；job `contents: write, issues: write, pull-requests: write, actions: write` | 產生正式資料 PR 後 dispatch ci.yml（內建 token；無 PAT、無新 secret）                                                                 |
+| `publish-approved-submission.yml` | `issues: [labeled]`（`review:approved`） | top `contents: read`；job `contents: write, issues: write, pull-requests: write, actions: write` | 產生正式資料 PR 後核准其 pending `pull_request` `ci.yml` run（內建 token；無新 secret）                                               |
 | `submission-pr-lifecycle.yml`     | `pull_request: [closed]`                 | `contents: read, issues: write, pull-requests: read`                                             | PR 合併／關閉後 Issue 狀態                                                                                                            |
 
 - 所有第三方 Actions 固定 full commit SHA（見 [GITHUB_ACTIONS_SECURITY.md](reports/stage2/GITHUB_ACTIONS_SECURITY.md) 與 [WORKFLOW_SECURITY_AUDIT.md](reports/stage2_5/WORKFLOW_SECURITY_AUDIT.md)）。
-- Repo 設定（Stage 2.5）：`default_workflow_permissions=read`、`can_approve_pull_request_reviews=true`（`GITHUB_TOKEN` 建 PR 必要，保留）、`sha_pinning_required=true`、`allowed_actions=selected`（GitHub-owned／verified／`pnpm/action-setup@*`）；`main` 由 Ruleset `Protect main (Stage 2.5)` 保護（禁止直接推送／force push／刪除，必須 PR + 兩個 CI checks；見 [GITHUB_GOVERNANCE.md](reports/stage2_5/GITHUB_GOVERNANCE.md)）。`ci.yml`／`deploy-pages.yml`／`data-import.yml` 的 checkout 使用 `persist-credentials: false`。
+- Repo 設定（Stage 2.5）：`default_workflow_permissions=read`、`can_approve_pull_request_reviews=true`（`GITHUB_TOKEN` 建 PR 必要，保留）、`sha_pinning_required=true`、`allowed_actions=selected`（GitHub-owned／verified／`pnpm/action-setup@*`）；`main` 由 Ruleset `Protect main (Stage 2.5)` 保護（禁止直接推送／force push／刪除，必須 PR + 兩個 CI checks，`require_extra_approval_for_unattributed_changes=false`；見 [GITHUB_GOVERNANCE.md](reports/stage2_5/GITHUB_GOVERNANCE.md)）。`ci.yml`／`deploy-pages.yml`／`data-import.yml` 的 checkout 使用 `persist-credentials: false`。
 
 ## 7. 資料庫與安全（Stage 1 遺產，Stage 2 未改）
 

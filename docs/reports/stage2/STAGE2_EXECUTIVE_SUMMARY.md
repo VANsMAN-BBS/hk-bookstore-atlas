@@ -129,6 +129,6 @@
 - **A1** 非維護者在真實遠端被拒未實測（無第二帳號）；**A2** PR 已合併 lifecycle 未遠端實測（禁止把測試資料合併入正式快照）；**A3** 成功更新 PR 未遠端實測（正式快照 0 書店）；**A4/A5** GitHub 網頁表單渲染與預填連結未以登入瀏覽器實測。
 - **B1** GitHub → Supabase 自動同步（Stage 3）：合併後網站暫未更新，Issue 停在 `sync:pending`。
 - **B3** 圖片審核編排器／上載 UI／審核工作台（Stage 5）；Issue 圖片不會公開。
-- **D1** 自動 PR 的 `pull_request` CI 可能在 startup 階段失敗（PR #13 實測 0 jobs；維護者建立的 PR #14 CI 正常）；合併前請手動 dispatch CI 到 submission 分支。
+- **D1**（Stage 2 當時的限制；**Stage 2.5 已修復**：`publish` workflow 以內建 `GITHUB_TOKEN` 核准自動 PR 的 pending `pull_request` `ci.yml` run，實測 PR #35 `mergeable_state=clean`；見 `docs/reports/stage2_5/GITHUB_GOVERNANCE.md`）
 - **D2** `main` 分支保護仍未啟用（建議立即處理）。
 - Stage 1.5 遺留：SMTP、Google Maps key、production Supabase、Supabase CLI 本機 stack Docker TLS。

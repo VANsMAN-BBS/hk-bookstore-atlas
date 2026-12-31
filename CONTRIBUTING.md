@@ -216,7 +216,7 @@ Workflow 建立只修改 data/snapshots/bookstores.json 的 Pull Request
 
 - 確認 PR 只改 `data/snapshots/bookstores.json`，且 `pnpm validate:data` 會通過（publish workflow 已先驗證）。
 - 確認 PR 描述中的來源、變更摘要及待審核圖片清單符合 Issue。
-- 自動 PR 的 CI：Stage 2.5 起，`publish` workflow 建立 PR 後會以內建 `GITHUB_TOKEN` 呼叫 `workflow_dispatch` 觸發 `ci.yml`（在 `submission/issue-<N>` 分支上執行）；正常情況下 PR 上會自動出現並完成兩個必要檢查，**通過後才可合併**（Ruleset 要求）。若 log 出現 `ci-dispatch-failed` 或檢查未出現，請手動 `gh workflow run ci.yml --ref <branch>`；若 `main` 已更新，依 Ruleset 的 strict 要求把最新 `main` 併入 PR 分支後重跑 CI。
+- 自動 PR 的 CI：Stage 2.5 起，`publish` workflow 建立 PR 後會以內建 `GITHUB_TOKEN` 核准該 `submission/issue-<N>` 分支的 pending `pull_request` CI run（`actions: write`；無 PAT）。正常情況下原生 CI 會以 run_attempt 2 完成兩個必要檢查，PR 變為 `mergeable_state=clean`，**通過後才可合併**（Ruleset 要求）。若 log 出現 `ci-approval-failed` 或 PR 停在 `action_required`／`blocked`，請手動 `gh api repos/VANsMAN-BBS/hk-bookstore-atlas/actions/runs/<id>/approve -X POST`；若 `main` 已更新，依 Ruleset 的 strict 要求把最新 `main` 併入 PR 分支後重跑 CI。**不要**只用手動 `gh workflow run ci.yml --ref <branch>`：`workflow_dispatch` 的 check suite 不關聯 PR，Ruleset 仍會卡住。
 - 合併後 Issue 會自動加 `sync:pending` 並關閉；PR 關閉未合併則 Issue 回到 `review:needs-info`。
 - Stage 2 **沒有** Supabase 自動同步；合併只更新 GitHub 正式 JSON。
 
@@ -244,7 +244,7 @@ pnpm db:test:start && pnpm db:test:reset && pnpm test:db && pnpm test:data:integ
 - 修改 Issue Form 時，請同步更新 `packages/submissions/src/forms.ts`（label／選項／必填）；`tests/validation/issue-forms.test.ts` 會比對 YAML 與程式常數。
 - 不要新增任何在 `run:` 中使用 `${{ github.event.issue.* }}` 的 workflow；所有 Issue 文字只可讀取 `GITHUB_EVENT_PATH` 並當資料處理。禁止 `eval`、`pull_request_target`、把 `inputs` 直接插進 `run:`。
 - 第三方 Actions 必須固定到 full commit SHA 並附 `# vX` 註解（測試會檢查）；repo 已設 `sha_pinning_required=true` 與 `allowed_actions=selected`（GitHub-owned／verified／`pnpm/action-setup@*`），新增 action 需先更新 repo 白名單並經 review。
-- 自動 PR 的 CI 觸發依賴 `publish` job 的 `actions: write` 與 `github.dispatchWorkflow('ci.yml', branch)`；不要改成 PAT 或放寬 workflow 權限而不經 review。
+- 自動 PR 的 CI 依賴 `publish` job 的 `actions: write` 與 `listWorkflowRuns`／`approveWorkflowRun`（只核准該生成分支的 `pull_request` `ci.yml` run）；不要改成 PAT、放寬 workflow 權限或只 dispatch CI 而不經 review。
 - 安全與權限說明見 [docs/reports/stage2/GITHUB_ACTIONS_SECURITY.md](docs/reports/stage2/GITHUB_ACTIONS_SECURITY.md) 與 [docs/reports/stage2_5/WORKFLOW_SECURITY_AUDIT.md](docs/reports/stage2_5/WORKFLOW_SECURITY_AUDIT.md)。
 
 ## 9. 倉庫治理、文件與推送邊界
@@ -255,7 +255,7 @@ pnpm db:test:start && pnpm db:test:reset && pnpm test:db && pnpm test:data:integ
 - **新增依賴**：先確認必要性；更新 `package.json`／lockfile 並把套件名加入 `scripts/repo-check/policy.ts` 的 `ALLOWED_DEPENDENCIES`（連同測試）；`pnpm repo:check` 會阻擋未審核依賴。
 - **新增 migration**：保留現有 7 個 migrations 不改；新檔依序編號並受追蹤；不修改正式快照內容（除經 Issue → 審核 → PR 流程）。
 - **`.env` 模板**：只允許空白 `.env.example`、`.env.template`、`.env.sample`；`.env`／`.env.local` 等永不提交。GitHub Actions 只在 `data-maintenance` environment 使用 `SUPABASE_DB_URL`，Issue 提交流程不得引用任何 DB／Supabase secret。
-- **已付費／付費功能**：本專案不需升級 GitHub plan 即可維持此治理設定；不要為了觸發 CI 引入長期 PAT（本階段以內建 `GITHUB_TOKEN` + `workflow_dispatch` 解決）。
+- **已付費／付費功能**：本專案不需升級 GitHub plan 即可維持此治理設定；不要為了觸發 CI 引入長期 PAT（本階段以內建 `GITHUB_TOKEN` 核准 PR 的原生 `pull_request` CI run 解決）。
 
 ## 授權
 
