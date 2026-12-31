@@ -40,23 +40,23 @@
 
 ## 2. 關鍵事實
 
-| 項目                           | 值                                                                                                                                                                        |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stage 2 功能提交               | `1376e70` `feat(stage2): GitHub-native submissions, preflight and approved PR workflow`                                                                                   |
-| 最終提交（文件 + vitest 設定） | 見第 5 節（推送後 `main` HEAD）                                                                                                                                           |
-| 新增 workflow（4）             | `Validate submission`、`Moderate submission labels`、`Publish approved submission`、`Submission PR lifecycle`                                                             |
-| 既有 workflow（3，未破壞）     | `CI`、`Deploy GitHub Pages`、`Controlled Data Import`（全部 actions 已固定 full SHA）                                                                                     |
-| Issue Forms                    | `new-bookstore.yml`、`update-bookstore.yml`、`config.yml`                                                                                                                 |
-| 自訂標籤                       | 10 個（`submission:new/update`、`review:pending/needs-info/approved/rejected`、`validation:passed/failed`、`duplicate:suspected`、`sync:pending`）                        |
-| 新增套件                       | `@hkb/submissions`（`packages/submissions`，90 個測試）+ `scripts/submission/*`                                                                                           |
-| 網站移除                       | AuthProvider、Login/Register/Contribution 頁面與測試、`services/contributions.ts`、Auth session 持久化                                                                    |
-| 正式資料                       | `main` 的 `data/snapshots/bookstores.json`：**0 書店**（未變）；Supabase staging 未被 Stage 2 寫入                                                                        |
-| 真實遠端測試（218869）         | Issue A=#9、B=#10、C=#11、D=#12；PR #13（已關閉未合併、分支已刪除）；檢查 **49/49** 通過                                                                                  |
-| Repo 設定變更                  | `can_approve_pull_request_reviews: false → true`（其餘不變；`default_workflow_permissions` 維持 `read`）                                                                  |
-| 本地測試總數                   | **203 / 203**（unit 136、web 30、DB 32、data integration 5）                                                                                                              |
-| CI（`1376e70`）                | <https://github.com/VANsMAN-BBS/hk-bookstore-atlas/actions/runs/52962136417> — success（quality + database；當時 unit 因 symlink 重複計為 157，修正後最終 commit 為 136） |
-| 部署（`1376e70`）              | <https://github.com/VANsMAN-BBS/hk-bookstore-atlas/actions/runs/52960474750> — success（verify / database / build / deploy）                                              |
-| PR CI 補充驗證                 | 自動 PR #13 的 `pull_request` CI run `52963489285` startup failure（0 jobs）；維護者 PR #14 的 `pull_request` CI run `52964152803` success（PR 已關閉未合併）             |
+| 項目                       | 值                                                                                                                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stage 2 功能提交           | `1376e70` `feat(stage2): GitHub-native submissions, preflight and approved PR workflow`                                                                                   |
+| 文件與測試設定提交         | `a103ea1`（vitest 排除 `node_modules` 重複收集）、`7e46cce`（Stage 2 文件）；其後 docs-only 補充提交僅填入 run 連結（HEAD 以 GitHub `main` 為準）                         |
+| 新增 workflow（4）         | `Validate submission`、`Moderate submission labels`、`Publish approved submission`、`Submission PR lifecycle`                                                             |
+| 既有 workflow（3，未破壞） | `CI`、`Deploy GitHub Pages`、`Controlled Data Import`（全部 actions 已固定 full SHA）                                                                                     |
+| Issue Forms                | `new-bookstore.yml`、`update-bookstore.yml`、`config.yml`                                                                                                                 |
+| 自訂標籤                   | 10 個（`submission:new/update`、`review:pending/needs-info/approved/rejected`、`validation:passed/failed`、`duplicate:suspected`、`sync:pending`）                        |
+| 新增套件                   | `@hkb/submissions`（`packages/submissions`，90 個測試）+ `scripts/submission/*`                                                                                           |
+| 網站移除                   | AuthProvider、Login/Register/Contribution 頁面與測試、`services/contributions.ts`、Auth session 持久化                                                                    |
+| 正式資料                   | `main` 的 `data/snapshots/bookstores.json`：**0 書店**（未變）；Supabase staging 未被 Stage 2 寫入                                                                        |
+| 真實遠端測試（218869）     | Issue A=#9、B=#10、C=#11、D=#12；PR #13（已關閉未合併、分支已刪除）；檢查 **49/49** 通過                                                                                  |
+| Repo 設定變更              | `can_approve_pull_request_reviews: false → true`（其餘不變；`default_workflow_permissions` 維持 `read`）                                                                  |
+| 本地測試總數               | **203 / 203**（unit 136、web 30、DB 32、data integration 5）                                                                                                              |
+| CI（`1376e70`）            | <https://github.com/VANsMAN-BBS/hk-bookstore-atlas/actions/runs/52962136417> — success（quality + database；當時 unit 因 symlink 重複計為 157，修正後最終 commit 為 136） |
+| 部署（`1376e70`）          | <https://github.com/VANsMAN-BBS/hk-bookstore-atlas/actions/runs/52960474750> — success（verify / database / build / deploy）                                              |
+| PR CI 補充驗證             | 自動 PR #13 的 `pull_request` CI run `52963489285` startup failure（0 jobs）；維護者 PR #14 的 `pull_request` CI run `52964152803` success（PR 已關閉未合併）             |
 
 ---
 
@@ -113,8 +113,10 @@
 ## 5. 最終提交、遠端驗證與 Pages 回歸
 
 - 功能提交：`1376e70`（Stage 2 程式碼、workflow、Issue Forms、測試）
-- 文件與測試設定提交：`docs(stage2): ...`（本文件所在提交；含 `vitest.config.ts` 排除 `node_modules` 重複收集）
-- 文件提交後的 CI 與 Deploy：推送 `main` 後另行觸發 `CI` 與確認 `Deploy GitHub Pages` 成功；實際 run ID 與結果記錄於 [TEST_REPORT.md](TEST_REPORT.md) 第 7 節
+- 測試設定提交：`a103ea1`（`vitest.config.ts` 排除 `node_modules` 重複收集）
+- 文件提交：`7e46cce`（Stage 2 文件、README、CONTRIBUTING、ARCHITECTURE）；其後另有一個 docs-only 提交把下列 run 連結填入本節（HEAD 以 GitHub `main` 為準）
+- 文件提交 `7e46cce` 的 CI：<https://github.com/VANsMAN-BBS/hk-bookstore-atlas/actions/runs/52964512999> — **success**（Quality 17 steps、Database 14 steps；unit 136、web 30、DB 32、integration 5）
+- 文件提交 `7e46cce` 的 Deploy：<https://github.com/VANsMAN-BBS/hk-bookstore-atlas/actions/runs/52964488310> — **success**（push `main` 觸發；Main branch checks、PostgreSQL + RLS checks、Build Pages artifact、Deploy to GitHub Pages 全部通過）
 - 遠端驗證詳細結果：見 [TEST_REPORT.md](TEST_REPORT.md) 第 5 節（49/49 通過；提案快照驗證 17/17 通過）
 - PR CI 補充驗證：見 [TEST_REPORT.md](TEST_REPORT.md) 第 7 節（PR #13 自動 PR 的 CI startup failure；PR #14 維護者 PR 的 CI success）
 
