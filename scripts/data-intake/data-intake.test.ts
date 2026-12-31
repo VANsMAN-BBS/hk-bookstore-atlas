@@ -24,6 +24,7 @@ import {
 import { buildIntakeDiff, createCandidateExport, validateIntakeWorkbook } from './review';
 import { readIntakeWorkbook, summarizeWorkbook, writeIntakeWorkbook } from './workbook';
 import { makeBookstore, makeSnapshot } from '../../packages/data-tools/tests/fixtures';
+import { parseCliArgs } from '../_shared/cli';
 
 const tempDirs: string[] = [];
 function tempDir(): string {
@@ -88,6 +89,18 @@ function makeReady(dataset: IntakeDataset, index = 0): IntakeDataset {
 }
 
 describe('intake normalization and extraction helpers', () => {
+  it('parses CLI arguments even when a literal -- separator is forwarded', () => {
+    const args = parseCliArgs(
+      ['validate', '--', '--env', 'staging', '--commit', 'abc', '--confirm'],
+      ['env', 'commit'],
+      ['confirm'],
+    );
+    expect(args.positionals).toEqual(['validate']);
+    expect(args.values.get('env')).toBe('staging');
+    expect(args.values.get('commit')).toBe('abc');
+    expect(args.flags.has('confirm')).toBe(true);
+  });
+
   it('maps simplified Chinese and regions to traditional/district codes', () => {
     expect(toTraditional('湾仔书店')).toBe('灣仔書店');
     expect(resolveDistrict('湾仔')).toBe('WAN_CHAI');
