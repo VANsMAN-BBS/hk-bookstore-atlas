@@ -66,6 +66,7 @@ describe('GitHub Actions workflows', () => {
     const qualityText = stepsText(quality);
     for (const expected of [
       'pnpm install --frozen-lockfile',
+      'pnpm repo:check',
       'pnpm typecheck',
       'pnpm lint',
       'pnpm format:check',
@@ -81,6 +82,12 @@ describe('GitHub Actions workflows', () => {
       expect(qualityText, `quality job should run ${expected}`).toContain(expected);
     }
     expect(quality?.env?.VITE_BASE_PATH).toContain('github.event.repository.name');
+    for (const job of [quality, workflow.jobs?.database]) {
+      const checkout = (job?.steps ?? []).find((step) =>
+        step.uses?.startsWith('actions/checkout@'),
+      );
+      expect(checkout?.with?.['persist-credentials']).toBe(false);
+    }
 
     const database = workflow.jobs?.database;
     expect(JSON.stringify(database?.services)).toContain('postgres:16');
@@ -114,7 +121,14 @@ describe('GitHub Actions workflows', () => {
     expect(stepsText(jobs.build)).toContain('actions/upload-pages-artifact@');
     expect(stepsText(jobs.build)).toContain('apps/web/dist');
     expect(stepsText(jobs.build)).toContain('pnpm verify:pages');
+    for (const job of [jobs.verify, jobs.database, jobs.build]) {
+      const checkout = (job?.steps ?? []).find((step) =>
+        step.uses?.startsWith('actions/checkout@'),
+      );
+      expect(checkout?.with?.['persist-credentials']).toBe(false);
+    }
 
+    expect(stepsText(jobs.verify)).toContain('pnpm repo:check');
     expect(stepsText(jobs.verify)).toContain('pnpm test:web');
     expect(stepsText(jobs.database)).toContain('pnpm test:db');
     expect(stepsText(jobs.database)).toContain('pnpm test:data:integration');
@@ -212,6 +226,8 @@ describe('GitHub Actions workflows', () => {
     expect(text).toContain('pnpm validate:data');
     expect(text).toContain('pnpm data:import');
     expect(text).toContain('--execute --confirm');
+    const checkout = (job?.steps ?? []).find((step) => step.uses?.startsWith('actions/checkout@'));
+    expect(checkout?.with?.['persist-credentials']).toBe(false);
     expect(raw).not.toMatch(/SUPABASE_SERVICE_ROLE|VITE_.*DATABASE_URL/i);
   });
 });
