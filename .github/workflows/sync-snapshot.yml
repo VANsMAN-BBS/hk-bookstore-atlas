@@ -1,0 +1,120 @@
+name: Snapshot Sync (Staging)
+
+# Applies the reviewed GitHub JSON snapshot to the staging Supabase database.
+# Production is intentionally not supported in Stage 3. The job uses the
+# protected "data-sync" environment (deployment branch policy: main only) and
+# the server-only secret SUPABASE_SYNC_DATABASE_URL.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/snapshots/bookstores.json'
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'Existing commit on main to sync (blank = workflow ref commit)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-sync-staging
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '24'
+  PNPM_VERSION: '12.18.0'
+
+jobs:
+  sync:
+    name: Validate, plan, execute and verify staging snapshot sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: data-sync
+    env:
+      TARGET_ENV: staging
+      SUPABASE_SYNC_DATABASE_URL: ${{ secrets.SUPABASE_SYNC_DATABASE_URL }}
+    steps:
+      - name: Require main branch
+        env:
+          WORKFLOW_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [ "$WORKFLOW_REF" != "refs/heads/main" ]; then
+            echo "Snapshot sync may only run from refs/heads/main (got $WORKFLOW_REF)"
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve and verify target commit on main
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_COMMIT: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "${INPUT_COMMIT:-}" ]; then
+            TARGET_COMMIT=$(git rev-parse --verify "${INPUT_COMMIT}^{commit}")
+          else
+            TARGET_COMMIT="$GITHUB_SHA"
+          fi
+          git cat-file -e "${TARGET_COMMIT}^{commit}"
+          if ! git merge-base --is-ancestor "$TARGET_COMMIT" origin/main; then
+            echo "Target commit $TARGET_COMMIT is not on main; refusing to sync"
+            exit 1
+          fi
+          echo "TARGET_COMMIT=$TARGET_COMMIT" >> "$GITHUB_ENV"
+          echo "Target commit: $TARGET_COMMIT"
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Repository checks and snapshot validation
+        run: |
+          set -euo pipefail
+          pnpm repo:check
+          pnpm validate:data
+
+      - name: Validate snapshot and build sync plan
+        run: |
+          set -euo pipefail
+          pnpm --silent data:sync:validate -- --env "$TARGET_ENV" --commit "$TARGET_COMMIT" | tee validate.json
+          pnpm --silent data:sync:plan -- --env "$TARGET_ENV" --commit "$TARGET_COMMIT" | tee plan.json
+          PLAN_ID=$(node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('plan.json','utf8')); if (!p.plan || !p.plan.planId) process.exit(1); console.log(p.plan.planId)")
+          echo "PLAN_ID=$PLAN_ID" >> "$GITHUB_ENV"
+          echo "Plan id: $PLAN_ID"
+
+      - name: Execute sync with confirmed plan
+        run: |
+          set -euo pipefail
+          pnpm --silent data:sync:execute -- --env "$TARGET_ENV" --commit "$TARGET_COMMIT" --plan-id "$PLAN_ID" | tee execute.json
+
+      - name: Verify staging state matches snapshot
+        run: |
+          set -euo pipefail
+          pnpm --silent data:sync:verify -- --env "$TARGET_ENV" --commit "$TARGET_COMMIT"
+
+      - name: Record sync status
+        if: always()
+        run: pnpm --silent data:sync:status -- --env "$TARGET_ENV"
