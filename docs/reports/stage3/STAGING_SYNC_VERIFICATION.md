@@ -1,6 +1,6 @@
 # Staging 真實驗證報告
 
-> 本文件在合併到 `main` 後以受保護的 `data-sync` environment 與 `Snapshot Sync (Staging)` workflow 實際驗證空快照同步；以下數值於驗證完成後更新。
+> 本文件記錄在合併到 `main` 後，以受保護的 `data-sync` environment 與 `Snapshot Sync (Staging)` workflow 對 staging 實際執行空快照同步的結果（2026-12-31 UTC）。
 
 ## 1. 環境與保護
 
@@ -25,18 +25,29 @@
 
 ## 3. 驗證結果
 
-| 項目                                              | 結果                                |
-| ------------------------------------------------- | ----------------------------------- |
-| Workflow run（第一次，空快照）                    | `<待填：run id / URL / conclusion>` |
-| Execute 狀態                                      | `<待填：SYNCED>`                    |
-| Plan items / inserted / updated                   | `0 / 0 / 0`（空快照）               |
-| Verify                                            | `<待填：VALID>`                     |
-| Workflow run（第二次，idempotency）               | `<待填：run id / URL / conclusion>` |
-| 第二次 Execute 狀態                               | `<待填：ALREADY_SYNCED>`            |
-| `sync_state` last_commit_sha / last_snapshot_hash | `<待填>`                            |
-| `sync_runs` 狀態列表                              | `<待填：SYNCED, ALREADY_SYNCED>`    |
-| `bookstores` 列數（staging）                      | 0（空快照，無未核實資料寫入）       |
-| `schema_migrations` 最大版本                      | `20270101000100`                    |
+| 項目                                              | 結果                                                                                                                                                                                             |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Workflow run（第一次，空快照）                    | run `53001551198`（https://github.com/VANsMAN-BBS/hk-bookstore-atlas/actions/runs/53001551198），conclusion `success`；commit `f2bbe0fc1a4c3b7dff146864ced134f0f29c3c493b3879acb80508fd023f8ab1` |
+| Plan id / Plan items / inserted / updated         | `sha256:2f7c1027bb535d0ef9f4374a1e3b53ec398db3c2aeaf3ce8516a3a5c9a2ba9cb` / `0 / 0 / 0`（空快照）                                                                                                |
+| Execute 狀態                                      | `SYNCED`；syncId `a5820bf8-2ec4-4a87-9334-5d8b05ee0fba`；`inserted=0`、`updated=0`、`errorCode=null`                                                                                             |
+| Verify（第一次）                                  | `VALID`；semantic hash `sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945`（與正式快照 content hash 相同）                                                                 |
+| Workflow run（第二次，idempotency）               | run `53001702429`（https://github.com/VANsMAN-BBS/hk-bookstore-atlas/actions/runs/53001702429），conclusion `success`；同一 commit                                                               |
+| 第二次 Execute 狀態                               | `ALREADY_SYNCED`；syncId `69b1c29a-f150-44bb-af24-95d42744403d`；未重複寫入                                                                                                                      |
+| Verify（第二次）                                  | `VALID`                                                                                                                                                                                          |
+| `sync_state` last_commit_sha / last_snapshot_hash | `f2bbe0fc1a4c3b7dff146864ced134f0f29c3c493b3879acb80508fd023f8ab1` / `sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945`                                                   |
+| `sync_runs` 狀態列表                              | `SYNCED`（`a5820bf8-…`）、`ALREADY_SYNCED`（`69b1c29a-…`），兩者 `target_environment=staging`                                                                                                    |
+| `bookstores` 列數（staging）                      | 0（`bookstore_locations=0`、`audit_logs=0`；空快照，無未核實資料寫入）                                                                                                                           |
+| `schema_migrations` 最大版本                      | `20270101000100`                                                                                                                                                                                 |
+
+### 過程中間問題與修正
+
+首次 dispatch（run `53001204990`，commit `e3349533…`）在 `data:sync:validate` 步驟失敗：Linux 上 `pnpm --silent <script> -- --args` 會把分隔符 `--` 原樣傳給腳本，`parseCliArgs` 回報 `Unknown option --`，未連線或寫入任何 staging 資料。已由 PR #38（commit `f2bbe0f…`）修正 `scripts/_shared/cli.ts` 忽略 `--` 並加單元測試；其後兩次 dispatch 均成功。
+
+### 獨立 DB 查詢證據（Supabase Management API）
+
+- `public.sync_runs`：2 列（`SYNCED`、`ALREADY_SYNCED`），`snapshot_hash=sha256:4f53cda1…`，`error_code=null`。
+- `public.sync_state`：1 列，`environment=staging`、`last_sync_id=a5820bf8-2ec4-4a87-9334-5d8b05ee0fba`、`last_data_version=2026.12.31.0`。
+- `bookstores=0`、`bookstore_locations=0`、`sync_runs=2`、`sync_state=1`、`audit_logs=0`、`max_migration=20270101000100`。
 
 ## 4. 非空資料的邊界
 

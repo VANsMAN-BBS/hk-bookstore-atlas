@@ -53,14 +53,16 @@
 ## 3. Staging 真實驗證
 
 - 專案：`yexmvjeowzawkrtzlbfs`（`hk-bookstore-atlas-staging`）。
-- 第一次 workflow dispatch（空快照）：`<待填：run id / conclusion / 狀態>`。
-- 第二次 workflow dispatch（同一 commit）：`<待填：run id / conclusion / ALREADY_SYNCED>`。
-- Staging DB 查詢證據：`<待填：sync_state、sync_runs 狀態、bookstores 列數>`。
+- 首次 dispatch（run `53001204990`，commit `e3349533…`）因 Linux 下 `--` 分隔符傳遞失敗（未連線／未寫入）；修正於 PR #38（commit `f2bbe0f…`）。
+- 第一次成功 workflow dispatch（空快照，run `53001551198`）：結論 `success`，execute `SYNCED`，verify `VALID`，plan/inserted/updated 均 0。
+- 第二次 workflow dispatch（同一 commit，run `53001702429`）：結論 `success`，execute `ALREADY_SYNCED`，verify `VALID`。
+- Staging DB 查詢證據：`sync_runs` 2 列（`SYNCED`、`ALREADY_SYNCED`）、`sync_state` 1 列（`last_commit_sha=f2bbe0f…`、`last_snapshot_hash=sha256:4f53cda1…`）、`bookstores=0`、`bookstore_locations=0`、`audit_logs=0`、`max_migration=20270101000100`。
 - 詳細見 [STAGING_SYNC_VERIFICATION.md](STAGING_SYNC_VERIFICATION.md)。
 
 ## 4. CI / Deploy 與最終狀態
 
-- 最終 `main` HEAD：`<待填>`
-- PR CI run：`<待填>`（quality + database jobs）
-- Deploy run：`<待填>`（Pages 200、`/contribute` 404 維持既有行為）
-- 最終結論：`PASS_WITH_REVIEW`（空快照 staging 已驗證；非空 staging 未驗證且無未核實資料寫入）
+- 程式與同步驗證基準 `main` commit：`f2bbe0fc1a4c3b7dff146864ced134f0f29c3c493b3879acb80508fd023f8ab1`（PR #37 合併commit `e3349533…` + PR #38 修正 `f2bbe0f…`）；其後只有文件更新提交。
+- PR #37 CI run：`53000995444`（quality + database jobs 均 success）。
+- PR #38 CI run：`53001373387`（quality + database jobs 均 success）。
+- Deploy workflow 於每次合併到 `main` 自動執行；文件更新 PR 的 CI 與 main Deploy 結果以 GitHub Actions 該次 run 為準（本文件不在自動同步 workflow 的觸發路徑內，不影響 staging 快照）。
+- 最終結論：`PASS_WITH_REVIEW`（空快照 staging 已驗證；非空 staging 未驗證且無未核實資料寫入）。
