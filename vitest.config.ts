@@ -8,7 +8,9 @@ export default defineConfig({
       'scripts/**/*.test.ts',
       'tests/validation/**/*.test.ts',
     ],
-    exclude: ['tests/database/**', 'tests/data-tools/**'],
+    // Exclude nested workspace symlinks (packages/*/node_modules) so shared
+    // package tests are never collected twice.
+    exclude: ['**/node_modules/**', 'tests/database/**', 'tests/data-tools/**'],
     restoreMocks: true,
     clearMocks: true,
   },
