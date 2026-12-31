@@ -1,8 +1,173 @@
 {
   "schema_version": "1.0.0",
   "data_version": "2026.12.31.0",
-  "generated_at": "2026-12-31T00:00:00.000Z",
-  "generator": "hk-bookstore-atlas data-tools/0.1.0",
-  "content_hash": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-  "bookstores": []
+  "generated_at": "2026-12-31T14:48:04.345Z",
+  "generator": "hk-bookstore-atlas submission-tools/0.1.0 (GitHub issue #34)",
+  "content_hash": "sha256:63818965afec21bc6922b535ba696e795b8be708d57e26ea5fc4be2084852ecc",
+  "bookstores": [
+    {
+      "id": "0fdecb7b-730c-5368-b29e-17c1ca9bc382",
+      "slug": "stage-2-remote-test-bookshop",
+      "name_zh": "【Stage2遠端測試】田園書屋",
+      "name_en": "Stage 2 Remote Test Bookshop",
+      "name_original": "Stage2 測試別名",
+      "description": "這是 Stage 2 遠端驗證用的測試資料,不是真實書店;測試後不會合併至 main。",
+      "operator_name": null,
+      "official_website": "https://stage2-test.example.test/bookshop",
+      "contact_phone": "+852 2123 4567",
+      "status": "OPEN",
+      "established_at": null,
+      "verified_at": "2026-12-31T14:48:04.345Z",
+      "created_at": "2026-12-31T14:48:04.345Z",
+      "updated_at": "2026-12-31T14:48:04.345Z",
+      "version": 1,
+      "locations": [
+        {
+          "id": "ffe3e614-613f-5181-8585-e9bdacfc8204",
+          "branch_name": null,
+          "district": "CENTRAL_AND_WESTERN",
+          "address_zh": "香港中環 Stage2 測試街 100 號 1 樓(測試資料)",
+          "address_en": null,
+          "latitude": 22.2819,
+          "longitude": 114.1582,
+          "google_maps_place_id": null,
+          "location_note": null,
+          "is_primary": true
+        }
+      ],
+      "categories": [
+        "INDEPENDENT",
+        "SECOND_HAND"
+      ],
+      "opening_hours": [
+        {
+          "id": "3812b275-6634-57b9-b992-78c07c580ae2",
+          "location_id": null,
+          "day_of_week": 1,
+          "specific_date": null,
+          "is_closed": false,
+          "is_24_hours": false,
+          "opens_at": "10:00",
+          "closes_at": "19:00",
+          "closes_next_day": false,
+          "valid_from": null,
+          "valid_until": null,
+          "note": null
+        },
+        {
+          "id": "964e1f6c-34f2-577f-8447-4f51071c9d10",
+          "location_id": null,
+          "day_of_week": 2,
+          "specific_date": null,
+          "is_closed": false,
+          "is_24_hours": false,
+          "opens_at": "10:00",
+          "closes_at": "19:00",
+          "closes_next_day": false,
+          "valid_from": null,
+          "valid_until": null,
+          "note": null
+        },
+        {
+          "id": "99dc2062-a8b5-5aff-8a03-033a112fa454",
+          "location_id": null,
+          "day_of_week": 3,
+          "specific_date": null,
+          "is_closed": false,
+          "is_24_hours": false,
+          "opens_at": "10:00",
+          "closes_at": "19:00",
+          "closes_next_day": false,
+          "valid_from": null,
+          "valid_until": null,
+          "note": null
+        },
+        {
+          "id": "e4529541-8643-51ef-9793-7f5cd48832a1",
+          "location_id": null,
+          "day_of_week": 4,
+          "specific_date": null,
+          "is_closed": false,
+          "is_24_hours": false,
+          "opens_at": "10:00",
+          "closes_at": "19:00",
+          "closes_next_day": false,
+          "valid_from": null,
+          "valid_until": null,
+          "note": null
+        },
+        {
+          "id": "a4acf4bc-f8a4-5358-8b30-01139496297c",
+          "location_id": null,
+          "day_of_week": 5,
+          "specific_date": null,
+          "is_closed": false,
+          "is_24_hours": false,
+          "opens_at": "10:00",
+          "closes_at": "19:00",
+          "closes_next_day": false,
+          "valid_from": null,
+          "valid_until": null,
+          "note": null
+        },
+        {
+          "id": "0550d307-4439-5d76-ac61-06c027a6372e",
+          "location_id": null,
+          "day_of_week": 6,
+          "specific_date": null,
+          "is_closed": false,
+          "is_24_hours": false,
+          "opens_at": "10:00",
+          "closes_at": "18:00",
+          "closes_next_day": false,
+          "valid_from": null,
+          "valid_until": null,
+          "note": null
+        },
+        {
+          "id": "5f9ce16c-388c-5890-9599-1c90466ee041",
+          "location_id": null,
+          "day_of_week": 7,
+          "specific_date": null,
+          "is_closed": true,
+          "is_24_hours": false,
+          "opens_at": null,
+          "closes_at": null,
+          "closes_next_day": false,
+          "valid_from": null,
+          "valid_until": null,
+          "note": null
+        }
+      ],
+      "images": [],
+      "sources": [
+        {
+          "id": "3556fd89-cbba-53b9-9ee0-ba955baad056",
+          "location_id": null,
+          "field_name": "*",
+          "source_type": "COMMUNITY_SUBMISSION",
+          "source_url": "https://stage2-test.example.test/about",
+          "source_title": "GitHub Issue #34",
+          "publisher": null,
+          "collected_at": "2026-12-31T14:48:04.345Z",
+          "verified_at": null,
+          "trust_level": 2,
+          "notes": "GitHub Issue #34 (https://github.com/VANsMAN-BBS/hk-bookstore-atlas/issues/34)\n提交者：@VANsMAN-BBS（透過 GitHub Issue Form）\n信息核實方式：官方網站或官方頁面、實地到訪\n提交類型：新增書店（【Stage2遠端測試】田園書屋）\n人工審核：由授權維護者加上 review:approved 標籤後，經自動化流程產生此資料。\n信息來源原文：Stage 2 自動化遠端測試(非真實資料):https://stage2-test.example.test/about\n待審核圖片（未經內容及版權審核，不會成為正式圖片，亦不可視為永久連結或已授權）：\n- https://github.com/user-attachments/assets/00000000-0000-4000-8000-000000000000（GitHub 臨時附件連結）\n提交者補充：【TEST】自動驗證用,不會合併。"
+        },
+        {
+          "id": "f6c6c515-12ba-5225-9451-3ec8364d0504",
+          "location_id": null,
+          "field_name": "*",
+          "source_type": "SOCIAL_MEDIA",
+          "source_url": "https://www.instagram.com/stage2_test_bookshop",
+          "source_title": "GitHub Issue #34 社交媒體連結",
+          "publisher": null,
+          "collected_at": "2026-12-31T14:48:04.345Z",
+          "verified_at": null,
+          "trust_level": 1,
+          "notes": "提交者在表單提供的社交媒體連結（未獨立核實）。"
+        }
+      ]
+    }
+  ]
 }
