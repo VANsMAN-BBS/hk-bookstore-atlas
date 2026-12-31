@@ -2,7 +2,13 @@
 
 以香港為地理範圍的社區協作實體書店資料庫與地圖網站。本倉庫是 **Stage 1（Foundation, Database Architecture & Deployment Infrastructure）** 的實際工程交付：可安裝、可建置、可跑真實 PostgreSQL / RLS 測試，並具備前端、審核 RPC、圖片 Storage 政策、資料匯入匯出工具、GitHub Actions 與完整文件。
 
-> **Stage 1 狀態：`PASS_WITH_REVIEW`**。本地建置、真實 PostgreSQL 16 + RLS 測試、資料工具、Pages 產物驗證全部通過；遠端 GitHub Pages 部署、Supabase 雲端專案與正式金鑰尚未配置，且本機 Docker 無法完整拉取 Supabase CLI 所需映像，詳見 [`docs/reports/stage1/FINAL_REPORT.md`](docs/reports/stage1/FINAL_REPORT.md) 與 [`KNOWN_LIMITATIONS.md`](docs/reports/stage1/KNOWN_LIMITATIONS.md)。
+> **Stage 1.5 狀態：`PASS_WITH_REVIEW`**（遠端整合已完成）。GitHub 倉庫、Actions CI、GitHub Pages 與 Supabase 雲端 staging 專案已真實接入並驗證；公開註冊受 Supabase 內建 SMTP 配額限制（HTTP 429），需設定自訂 SMTP 後重測。詳見 [`docs/reports/stage1_5/STAGE1_5_EXECUTIVE_SUMMARY.md`](docs/reports/stage1_5/STAGE1_5_EXECUTIVE_SUMMARY.md) 與 [`KNOWN_BLOCKERS.md`](docs/reports/stage1_5/KNOWN_BLOCKERS.md)。
+>
+> - 線上網站：<https://vansman-bbs.github.io/hk-bookstore-atlas/>
+> - GitHub：<https://github.com/VANsMAN-BBS/hk-bookstore-atlas>
+> - Supabase staging：`hk-bookstore-atlas-staging`（ref `yexmvjeowzawkrtzlbfs`，region `ap-southeast-1`；非正式 production）
+>
+> Stage 1 的本地交付記錄見 [`docs/reports/stage1/FINAL_REPORT.md`](docs/reports/stage1/FINAL_REPORT.md)。
 
 ## 技術棧（已鎖定）
 
@@ -34,7 +40,8 @@ data/
   imports/                 CSV 模板與匯入流程說明
 scripts/                   validate-data / import-data / export-data / db 測試工具 / Pages 驗證
 tests/                     真實 PostgreSQL schema/RLS/moderation/storage 測試與資料工具整合測試
-docs/reports/stage1/       全部 Stage 1 文件、測試報告與最終驗收報告
+docs/reports/stage1/       Stage 1 本地交付文件、測試報告與最終驗收報告
+docs/reports/stage1_5/     Stage 1.5 遠端整合（GitHub / Actions / Pages / Supabase 雲端）報告與交接
 .github/workflows/         CI、GitHub Pages 部署、手動受控資料匯入
 ```
 
@@ -95,6 +102,25 @@ pnpm data:import -- --file data/imports/batch.csv --format csv --execute --confi
 匯入永遠不會默默覆蓋：更新現有書店必須帶正確的 `version` 與 `updated_at` pins；任何較新的 Supabase 審核修改（包括門店、分類、營業時間）都會令舊快照匯入變成 conflict。
 
 ## 文件導覽
+
+### Stage 1.5 — 遠端環境（最新）
+
+完整遠端整合文件位於 [`docs/reports/stage1_5/`](docs/reports/stage1_5/README.md)：
+
+- [STAGE1_5_EXECUTIVE_SUMMARY.md](docs/reports/stage1_5/STAGE1_5_EXECUTIVE_SUMMARY.md) — 最終狀態、工作包與偏離
+- [GITHUB_REMOTE_SETUP.md](docs/reports/stage1_5/GITHUB_REMOTE_SETUP.md) — SHA-256 遠端整合與 commit 對應
+- [GITHUB_ACTIONS_REPORT.md](docs/reports/stage1_5/GITHUB_ACTIONS_REPORT.md) — CI / Deploy run 與 Action 版本
+- [GITHUB_PAGES_DEPLOYMENT.md](docs/reports/stage1_5/GITHUB_PAGES_DEPLOYMENT.md) — Pages 部署與瀏覽器驗證
+- [SUPABASE_CLOUD_SETUP.md](docs/reports/stage1_5/SUPABASE_CLOUD_SETUP.md) — 專案、區域、keys 分類
+- [CLOUD_MIGRATION_REPORT.md](docs/reports/stage1_5/CLOUD_MIGRATION_REPORT.md) — 7 個 migration 與雲端 catalog
+- [AUTH_CONFIGURATION.md](docs/reports/stage1_5/AUTH_CONFIGURATION.md) — Site URL / Redirect URLs / 驗證結果
+- [STORAGE_CONFIGURATION.md](docs/reports/stage1_5/STORAGE_CONFIGURATION.md) — Buckets、Storage API 權限矩陣
+- [ENVIRONMENT_SECRETS.md](docs/reports/stage1_5/ENVIRONMENT_SECRETS.md) — Secrets、Environments、密鑰衛生
+- [REMOTE_VERIFICATION_REPORT.md](docs/reports/stage1_5/REMOTE_VERIFICATION_REPORT.md) — 端到端驗證證據
+- [KNOWN_BLOCKERS.md](docs/reports/stage1_5/KNOWN_BLOCKERS.md) — SMTP 等阻塞與未完成事項
+- [STAGE1_5_HANDOVER.md](docs/reports/stage1_5/STAGE1_5_HANDOVER.md) — 接手步驟與注意事項
+
+### Stage 1 — 本地交付（歷史）
 
 完整文件位於 [`docs/reports/stage1/`](docs/reports/stage1/README.md)：
 

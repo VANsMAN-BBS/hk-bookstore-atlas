@@ -1,5 +1,7 @@
 # Stage 1 Delivery Documents
 
+> **歷史記錄 / 遠端現況更新**：本目錄是 Stage 1 本地交付時的報告；其中「遠端 Pages／Supabase 專案／Secrets 尚未配置、工作流未在遠端執行」等阻塞**已由 Stage 1.5 處理**。遠端現況、CI/Pages run、Supabase 雲端 migration 與驗證結果請以 [`../stage1_5/README.md`](../stage1_5/README.md) 為準；本目錄保留作歷史與本地實作細節參考。
+
 - **最終狀態**：`PASS_WITH_REVIEW`（本地真實驗證通過；遠端部署與外部憑證待配置）
 - **最終報告（十項交付格式）**：[FINAL_REPORT.md](FINAL_REPORT.md)
 
