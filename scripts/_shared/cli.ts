@@ -22,6 +22,9 @@ export function parseCliArgs(
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]!;
+    // Some package managers (for example pnpm on Linux) forward the literal
+    // `--` separator to the script; treat it as an end-of-options marker.
+    if (arg === '--') continue;
     if (!arg.startsWith('--')) {
       positionals.push(arg);
       continue;
