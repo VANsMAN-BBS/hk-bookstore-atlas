@@ -110,8 +110,8 @@ describe('GitHub Actions workflows', () => {
     expect(needsList(jobs.build).sort()).toEqual(['database', 'verify']);
     expect(needsList(jobs.deploy)).toEqual(['build']);
     expect(jobs.deploy?.environment).toMatchObject({ name: 'github-pages' });
-    expect(stepsText(jobs.deploy)).toContain('actions/deploy-pages@v4');
-    expect(stepsText(jobs.build)).toContain('actions/upload-pages-artifact@v3');
+    expect(stepsText(jobs.deploy)).toContain('actions/deploy-pages@v5');
+    expect(stepsText(jobs.build)).toContain('actions/upload-pages-artifact@v5');
     expect(stepsText(jobs.build)).toContain('apps/web/dist');
     expect(stepsText(jobs.build)).toContain('pnpm verify:pages');
 
@@ -130,6 +130,44 @@ describe('GitHub Actions workflows', () => {
     expect(raw).not.toMatch(/SUPABASE_SERVICE_ROLE|service_role/i);
     expect(raw).not.toContain('pull_request_target');
     expect(stepsText(jobs.build)).toContain('Require browser-safe Supabase deployment secrets');
+  });
+
+  it('pins action majors that support SHA-256 repositories (checkout >= v6) across all workflows', () => {
+    // The remote repository can use the SHA-256 object format. actions/checkout
+    // only gained SHA-256 checkout support in v6.0.3, so every workflow must stay
+    // on a compatible major.
+    const minimums: Record<string, number> = {
+      'actions/checkout': 6,
+      'pnpm/action-setup': 6,
+      'actions/setup-node': 7,
+      'actions/configure-pages': 6,
+      'actions/upload-pages-artifact': 5,
+      'actions/deploy-pages': 5,
+    };
+    const seen: Record<string, Set<number>> = {};
+    for (const file of readdirSync(workflowDir).filter((name) => /\.ya?ml$/.test(name))) {
+      const { workflow } = loadWorkflow(file);
+      for (const job of Object.values(workflow.jobs ?? {})) {
+        for (const step of job.steps ?? []) {
+          if (!step.uses) continue;
+          const match = /^([^@]+)@v(\d+)$/.exec(step.uses);
+          if (!match) continue;
+          const [, action, major] = match;
+          if (action === undefined || major === undefined) continue;
+          const minimum = minimums[action];
+          if (minimum === undefined) continue;
+          seen[action] ??= new Set<number>();
+          seen[action].add(Number(major));
+          expect(
+            Number(major),
+            `${file}: ${action}@v${major} must be >= v${minimum}`,
+          ).toBeGreaterThanOrEqual(minimum);
+        }
+      }
+    }
+    for (const action of Object.keys(minimums)) {
+      expect(seen[action], `${action} should be used by at least one workflow`).toBeDefined();
+    }
   });
 
   it('controlled import workflow defaults to preview, uses a protected environment and server-only DB secret', () => {
